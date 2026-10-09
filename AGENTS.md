@@ -10,9 +10,14 @@ Framework: React Native. Requirements and design docs are not in the repo yet.
 No install, run, or test commands exist yet. Do not invent them.
 Add the real commands here when the app scaffold lands.
 
+## Work
+
+Sprint workload is planned in Asana. Task tracking, acceptance criteria, and completion live in GitHub Issues.
+Done means the Definition of Done in CONTRIBUTION.md.
+
 ## Not yet decided
 
-Record each decision in this file when the team makes it, and name who adds it:
+Kyohei Yamaguchi and Isaac Hutchison own this file. When the team decides one of the items below, they add it here:
 
 - Expo or React Native CLI
 - TypeScript or JavaScript
@@ -22,4 +27,4 @@ Record each decision in this file when the team makes it, and name who adds it:
 
 - Always: change only what the current task asks for.
 - Ask first: adding a dependency, choosing a library, or changing the app scaffold.
-- Never: commit directly to main, or paste partner data, personal data, or secrets into any tool.
+- Never: commit directly to main, or paste secrets, personal data, or partner data into any tool. Do not put project data, code, or documents into an AI tool until the project partner says which materials may enter which tools.

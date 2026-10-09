@@ -3,7 +3,8 @@
 ## Project
 
 SkillTrack is a custom educational portfolio app for nursing students.
-Framework: React Native. Requirements and design docs are not in the repo yet.
+Framework: React Native with Expo. Language: JavaScript with JSX.
+Requirements and design docs are not in the repo yet.
 
 ## Commands
 
@@ -17,11 +18,9 @@ Done means the Definition of Done in CONTRIBUTION.md.
 
 ## Not yet decided
 
-Kyohei Yamaguchi and Isaac Hutchison own this file. When the team decides one of the items below, they add it here:
+Kyohei Yamaguchi and Isaac Hutchison own this file. When the team decides the item below, they add it here:
 
-- Expo or React Native CLI
-- TypeScript or JavaScript
-- How to run the app, lint, and tests
+- How to run the app, lint, and tests. Waiting on the app scaffold; do not invent the commands.
 
 ## Boundaries
 

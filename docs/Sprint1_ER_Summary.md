@@ -1,6 +1,6 @@
 # SkillTrack Data Design (ER Diagram Guide)
 
-![SkillTrack ER](OHSU-SkillTrack-ER_With_Course.drawio.png)
+https://app.diagrams.net/#G1D_hitqZ8JL7UlMCYeSGCnbGaE3CYSdzK#%7B%22pageId%22%3A%22NSvE_n2Z1Fs7_2wVULnd%22%7D 
 
 ## How to read the diagram
 

@@ -3,7 +3,7 @@
 | Field | Value |
 | ----- | :---: |
 | Author | Isaac Hutchison |
-| Date | 10-25-2026 |
+| Date | 2026-10-25 |
 | Status | Proposed |
 | Decision Date |  |
 | Deciders |  |

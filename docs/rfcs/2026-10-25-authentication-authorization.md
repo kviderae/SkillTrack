@@ -19,14 +19,14 @@
 
 **What decision is needed, why now, and what happens if the team does nothing. Write this so a newcomer to the project understands the stakes. 2 to 4 paragraphs.**
 
-SkillTrack is a mobile app for OHSU nursing students to track their clinical skills as they progress through nusing school. Instructors can also use this app to sign-off on students' skill compitencies and give feedback. Users will need to sign-in securely, have an account that stores their skill progression and other data, and will see different information depending on their role (student vs instructor vs admin). 
+SkillTrack is a mobile app for OHSU nursing students to track their clinical skills as they progress through nursing school. Instructors can also use this app to sign-off on students' skill competencies and give feedback. Users will need to sign-in securely, have an account that stores their skill progression and other data, and will see different information depending on their role (student vs instructor vs admin). 
 
 The team has to decide how users prove who they are (authentication) and how the app decides what each user may do (authorization).
 
 This decision is hard to reverse because identity gets baked into everything else. Every user-owned row in the database will reference a user ID, so changing identity systems later means migrating those IDs. Password hashes generally cannot be moved between systems that use different algorithms without forcing every user to reset. Every endpoint will carry a permission check, so changing the authorization model later means touching all of them. We expect user roles and their login email to touch at least 6 tables in the database. 
 
 The decision is needed now because most features and views in the app are role dependent. If the team
-does nothing, there is no auth, which means we will have to redesign each feature to fit the auth if we implement it later. It make the most sense to do it early.  
+does nothing, there is no auth, which means we will have to redesign each feature to fit the auth if we implement it later. It makes the most sense to do it early.  
 
 ## Options
 
@@ -74,7 +74,7 @@ Last year's handlers repeated the same permission-check code inline in each func
 
 We plan to use AWS's free tier throughout most of our development. We may need to upgrade to a paid tier when stress testing or upon publishing. 
 
-We have not confirmed that Cognito is the team's final choice for identity service provider. It made sense as it works well with AWS and that is what we inherited, but we have not yet weighed the specifics of other identity service providers. We do not yet know explicity whether the partner restricts storing user data in AWS, through we assume not as lat year's team was allowed to use it.
+We have not confirmed that Cognito is the team's final choice for identity service provider. It made sense as it works well with AWS and that is what we inherited, but we have not yet weighed the specifics of other identity service providers. We do not yet know explicitly whether the partner restricts storing user data in AWS, though we assume not, as last year's team was allowed to use it.
 
 ## Recommendation and Verification Plan
 

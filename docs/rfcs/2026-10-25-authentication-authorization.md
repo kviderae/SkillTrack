@@ -1,6 +1,6 @@
 <!-- docs/rfcs/YYYY-MM-DD-short-title.md (or docs/adr/, whichever your repo uses) -->
 
-# RFC: [Short, Specific Title]
+# RFC: Authentication and Authorization for SkillTrack
 
 <!-- Decision record header. Leave Status as "Proposed" until your team decides,
      before or after the reviews. Then fill in the outcome and the decision date.

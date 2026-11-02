@@ -33,19 +33,31 @@ Basic JavaScript/JSX formatting, camelCase variables, and expo-router based comp
 
 ## Testing
 
-Unit test based on usability/functional requirements stated in task description.
+Currently, testing is done manually, as an automated testing framework has not yet been implemented.
+
+Before submitting a pull request, contributors should run the application locally when possible and verify that their changes meet the functional and usability requirements outlined in the associated task or GitHub Issue.
+
+Contributors should also check that their changes do not break existing functionality.
+
+The team plans to implement automated testing in the future. Once a testing framework is established, this section will be updated with the required tests and instructions for running them.
 
 ## Definition of Done
-A task or change is considered Done when all of the following requirements are satisfied:
-The task has clearly defined acceptance criteria.
-All acceptance criteria have been completed and verified.
-The implementation meets the requirements of the associated issue or sprint.
-Required tests, builds, linting, or other CI checks pass.
-The change has been reviewed and approved by at least one other team member through a pull request.
-Any required documentation has been updated.
-The change does not introduce known issues that prevent the project from being demonstrated or released.
-The required QO, PM, or other role-specific approval has been obtained when applicable.
-A pull request with an approved review and all required CI checks passing can be considered ready to merge.
+
+A task or change is considered Done when all of the following applicable requirements are satisfied:
+
+1. The task has clearly defined acceptance criteria.
+2. All acceptance criteria have been completed and verified.
+3. The implementation meets the requirements of the associated GitHub Issue or sprint.
+4. The contributor has manually tested their changes to verify that they work as intended.
+5. At least one other team member has reviewed the pull request and independently tested the changes on their own machine when the required environment is available.
+6. All currently implemented tests, builds, linting, and CI checks pass, when applicable.
+7. Any required documentation has been updated.
+8. The change does not introduce known issues that prevent the project from being demonstrated or released.
+9. Any required QO, PM, or other role-specific approval has been obtained when applicable.
+
+A pull request is ready to merge once the required review and testing have been completed and all applicable checks have passed.
+
+If a reviewer cannot test the changes locally due to environment limitations, this should be documented in the pull request before merging.
 
 ## Contribution Norm
 
@@ -60,9 +72,17 @@ Pull Requests must fulfill the definition of done, and contribution norm.
 
 ## CI/CD
 
-Link to pipeline definitions, list mandatory jobs, how to view logs/re-run jobs, and what must pass before merge/release.
+The project does not currently have an automated CI/CD pipeline configured. The team plans to implement one as development progresses to help ensure code quality and consistency.
 
-Waiting on OHSU IT input for database and data storage practices.
+Once implemented, the CI pipeline will automatically check pull requests before changes are merged into `main`. Planned checks include building the application, running automated tests, and checking code formatting and linting.
+
+Contributors will be expected to resolve any failed required checks before their pull requests can be merged.
+
+Until CI/CD is implemented, contributors and reviewers are responsible for manually verifying that changes work as intended and meet the requirements outlined in the Definition of Done.
+
+The team is currently waiting on input from OHSU IT regarding database and data storage practices, which may affect future CI/CD configuration and deployment procedures.
+
+This section will be updated once the pipeline is established to include workflow files, required checks, instructions for viewing logs and rerunning failed jobs, and any release or deployment procedures.
 
 ## Security & Secrets
 

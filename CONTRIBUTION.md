@@ -33,19 +33,37 @@ Basic JavaScript/JSX formatting, camelCase variables, and expo-router based comp
 
 ## Testing
 
-Unit test based on usability/functional requirements stated in task description.
+The project currently uses automated documentation tests through GitHub Actions. These tests verify required project documentation and important scope and privacy requirements.
+
+Documentation tests can be run using:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Application functionality is currently tested manually when a working local environment is available. Before submitting a pull request, contributors should verify that their changes meet the functional and usability requirements outlined in the associated GitHub Issue.
+
+Reviewers should also independently test changes when possible to ensure they work across different environments.
+
+The team plans to introduce automated application testing as development progresses. This section will be updated with additional testing requirements and commands once a framework is established.
 
 ## Definition of Done
-A task or change is considered Done when all of the following requirements are satisfied:
-The task has clearly defined acceptance criteria.
-All acceptance criteria have been completed and verified.
-The implementation meets the requirements of the associated issue or sprint.
-Required tests, builds, linting, or other CI checks pass.
-The change has been reviewed and approved by at least one other team member through a pull request.
-Any required documentation has been updated.
-The change does not introduce known issues that prevent the project from being demonstrated or released.
-The required QO, PM, or other role-specific approval has been obtained when applicable.
-A pull request with an approved review and all required CI checks passing can be considered ready to merge.
+
+A task or change is considered Done when all of the following applicable requirements are satisfied:
+
+1. The task has clearly defined acceptance criteria.
+2. All acceptance criteria have been completed and verified.
+3. The implementation meets the requirements of the associated GitHub Issue or sprint.
+4. The contributor has manually tested application changes when a working environment is available.
+5. At least one other team member has reviewed and approved the pull request and independently tested functionality when possible.
+6. All currently required automated checks, including documentation tests, pass.
+7. Any required documentation has been updated.
+8. The change does not introduce known issues that prevent the project from being demonstrated or released.
+9. Any required QO, PM, or other role-specific approval has been obtained when applicable.
+
+A pull request is ready to merge once the required review and testing have been completed and all applicable checks have passed.
+
+If independent testing cannot be completed due to environment limitations, this should be documented in the pull request.
 
 ## Contribution Norm
 
@@ -60,9 +78,21 @@ Pull Requests must fulfill the definition of done, and contribution norm.
 
 ## CI/CD
 
-Link to pipeline definitions, list mandatory jobs, how to view logs/re-run jobs, and what must pass before merge/release.
+The project currently uses GitHub Actions to run automated documentation tests on pull requests and pushes to `main`.
 
-Waiting on OHSU IT input for database and data storage practices.
+These tests verify required project documentation and important scope and privacy requirements. They can also be run locally using:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The team plans to expand the CI pipeline as application development progresses. Future checks will include automated application testing, linting, and build verification.
+
+Contributors must resolve failed required checks before merging pull requests into `main`. Until application-level checks are implemented, contributors and reviewers are responsible for manually verifying functionality when possible.
+
+The team is currently waiting on input from OHSU IT regarding database and data storage practices, which may affect future CI/CD configuration and deployment procedures.
+
+This section will be updated as new workflows are introduced, including instructions for viewing logs, rerunning failed jobs, and completing release or deployment procedures.
 
 ## Security & Secrets
 

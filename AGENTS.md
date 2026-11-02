@@ -15,11 +15,17 @@ Do not copy those documents into this file. Read them.
 
 ## Commands
 
-No final install, run, lint, or test commands exist yet.
+The documentation check is:
 
-Do not invent commands.
+```bash
+python -m unittest discover -s tests -v
+```
 
-Add the actual commands here once the corresponding project tooling exists.
+It checks that required project documentation exists. It does not run the app. The same command is in `README.md` and `.github/workflows/blank.yml`.
+
+No install, run, or lint command for the app exists yet. Do not invent one.
+
+Add those commands here once the corresponding project tooling exists.
 
 ## Work
 
@@ -53,13 +59,15 @@ The following information cannot yet be finalized:
   Owner: Marina.
   Add during the sprint in which linting and formatting are configured.
 
-- Testing framework and test commands.
+- Application test framework and test commands.
   Owner: Ernest.
-  Add during the sprint in which the automated test framework is established.
+  A documentation check already runs: `python -m unittest discover -s tests -v`.
+  Add the application tests during the sprint in which that framework is established.
 
-- CI checks and required status checks.
+- CI checks beyond the documentation baseline, and required status checks.
   Owner: Ernest, as Quality Owner.
-  Add during the sprint in which CI is configured.
+  GitHub Actions already runs the documentation check on pull requests and pushes to `main` (`.github/workflows/blank.yml`).
+  Add lint, build, and application-test jobs during the sprint in which they are configured.
 
 - Project-specific dependency and library conventions.
   Owner: Kyohei and Isaac.

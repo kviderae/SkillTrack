@@ -9,7 +9,7 @@ The team has agreed the logical data model below. No part of this system is runn
 ## Architecture
 
 - Expo app (React Native): the screens. By week 10 this is a design plan or a skeleton, not an installable build.
-- API (API Gateway and Lambda): the request path the team agreed to reuse from last year's app. It is not deployed. Last year's code is in [OHSU-SkillTrack](https://github.com/OHSU-SkillTrack/OHSU-SkillTrack), not in this repository.
+- API (API Gateway and Lambda): It is not deployed. Last year's code is in [OHSU-SkillTrack](https://github.com/OHSU-SkillTrack/OHSU-SkillTrack), not in this repository.
 - DynamoDB: the agreed database. The keys are not agreed. See Data.
 - Sign-in: last year's app used Cognito. Whether this app keeps it is still a proposal ([`docs/rfcs/2026-10-25-authentication-authorization.md`](./rfcs/2026-10-25-authentication-authorization.md), Status Proposed).
 

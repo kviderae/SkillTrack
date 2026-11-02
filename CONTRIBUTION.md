@@ -1,222 +1,87 @@
 # Contributing Guide
 
-This document describes how Team 47 contributes to SkillTrack.
+Listed in README.md.
 
 ## Code of Conduct
 
-Team members are expected to communicate respectfully, provide constructive
-feedback, and focus criticism on the work or process rather than the person.
-
-Project concerns should first be discussed within the team. Issues that cannot
-be resolved through the team process may be escalated to the capstone
-instruction team.
+Provide constructive feedback when reviewing other people's code. Be specific as to what changes you would like to be seen made. 
+Be responsive if other people have questions about your code, a rule of thumb is to reply within 24 hours.
+Follow merging guidelines, do not merge code unless the appropriate review has been made on it.
 
 ## Getting Started
 
-SkillTrack will use React Native with Expo and JavaScript with JSX.
-
-The project scaffold and final local setup commands are not yet complete.
-Exact installation, run, and environment setup instructions will be added
-once the application scaffold is finalized.
-
-Owner: Isaac will update this section when the application scaffold and
-local setup process are established.
-
-Do not commit credentials, API keys, personal data, partner data, or other
-confidential information to the repository.
+Listed in README.md.
 
 ## Branching & Workflow
 
-Development work will be completed on branches rather than directly on main.
-
-Branches should correspond to a GitHub Issue whenever practical and use a
-short descriptive name related to the task.
-
-Changes intended for main must be submitted through a pull request and
-reviewed before merging.
-
-Owner: Ernest will update this section if the team adopts a more specific
-branching or merge strategy.
+Using GitHub standard practices and naming conventions.
 
 ## Issues & Planning
 
-Sprint workload will be planned in Asana.
+Explain how to file issues, required templates/labels, estimation, and triage/assignment practices.
 
-Individual technical tasks, acceptance criteria, assignees, progress, and
-completion will be tracked in GitHub Issues.
-
-Each issue should have a named owner and acceptance criteria that make it
-clear when the task is complete.
+Issues must be filed with GitHub issues, as well as being documented and delegated within the Asana board.
 
 ## Commit Messages
 
-Commit messages should briefly and clearly describe the change being made.
-
-When practical, commits should reference the related GitHub Issue.
-
-Owner: Ernest will update this section if the team adopts a formal commit
-message convention.
+Never commit to main. Commit to branch and start a pull request to be approved. Conventional commits: describe functionality added or issues fixed when committing.
 
 ## Code Style, Linting & Formatting
 
-The team has not yet finalized the formatter and linter.
-
-Once these tools are selected, this section will list:
-- the formatter and linter,
-- their configuration files,
-- the exact commands for checking and fixing code locally.
-
-Owner: Marina will update this section during the sprint in which the
-formatter and linter are configured.
+Basic JavaScript/JSX formatting, camelCase variables, and expo-router based compatible file structure.
+(Add requirements for database/backend related functionality when language and style are determined)
 
 ## Testing
 
-The automated testing framework has not yet been finalized.
-
-Until automated testing is available, contributors are responsible for
-manually verifying that their work satisfies the acceptance criteria for
-the associated GitHub Issue.
-
-Once automated testing is configured, this section will list:
-- required test types,
-- exact test commands,
-- when new or updated tests are required.
-
-Owner: Ernest will update this section during the sprint in which the first
-automated test framework and tests are added.
+Unit test based on usability/functional requirements stated in task description.
 
 ## Definition of Done
-
-A task or change is considered Done when all of the following applicable
-requirements are satisfied:
-
-1. The task has clearly defined acceptance criteria.
-2. All acceptance criteria have been completed and verified.
-3. The implementation meets the requirements of the associated GitHub Issue
-   and sprint.
-4. All currently required builds, tests, linting checks, and CI checks pass.
-5. The change has been reviewed and approved by at least one teammate other
-   than the author through a pull request.
-6. Required documentation has been updated.
-7. The change does not introduce a known issue that prevents the project from
-   being built, demonstrated, or released.
-8. Any required PM, QO, or other role-specific approval has been obtained.
-9. The associated GitHub Issue accurately reflects completion of the work.
-
-A pull request is ready to merge only after the required review is approved
-and all currently applicable automated checks pass.
-
-The following automated gates are planned but do not exist yet:
-- Linting/formatting gate — Marina will add this when linting is configured.
-- Automated test gate — Ernest will add this when automated tests are created.
-- CI build/test checks — Ernest will add these when the CI workflow is created.
+A task or change is considered Done when all of the following requirements are satisfied:
+The task has clearly defined acceptance criteria.
+All acceptance criteria have been completed and verified.
+The implementation meets the requirements of the associated issue or sprint.
+Required tests, builds, linting, or other CI checks pass.
+The change has been reviewed and approved by at least one other team member through a pull request.
+Any required documentation has been updated.
+The change does not introduce known issues that prevent the project from being demonstrated or released.
+The required QO, PM, or other role-specific approval has been obtained when applicable.
+A pull request with an approved review and all required CI checks passing can be considered ready to merge.
 
 ## Contribution Norm
 
-Every teammate is expected to complete at least one meaningful piece of
-accepted work during every sprint.
-
-Asana will be used for sprint workload planning and assignment.
-
-GitHub Issues will be used for individual technical tasks, acceptance criteria,
-assignees, progress, and completion.
-
-Accepted code work means the associated acceptance criteria are satisfied and
-the required pull request and review process has been completed.
-
-Accepted non-code work means the assigned deliverable satisfies its acceptance
-criteria and has been reviewed by the teammate or role responsible for that area.
-
-Tasks should be sized so every teammate has a realistic opportunity to complete
-accepted work during the sprint.
-
-Teammates may pair on work, but each person's contribution should be identifiable
-in sprint records.
-
-Pull requests should normally receive an initial review within one working day.
-
-Software work and technical project documentation will live in GitHub.
-Course documentation intended for Canvas submission will live in Google Drive.
+The team will use an Asana project board for sprint workload planning and assignment because it provides the team with a simple, shared overview of who is responsible for what and helps balance workload across teammates.
+GitHub Issues and the project board will be used for the actual tracking of individual tasks, acceptance criteria, progress, and completion. The Asana is therefore a planning and workload-allocation tool rather than a replacement for GitHub's issue-tracking system.
+Every teammate is expected to complete at least one meaningful piece of work per sprint, with additional work assigned based on each person's specialty, availability, and the needs of the sprint.
+Software work and technical project documentation will live in the GitHub repository. Class documentation that needs to be uploaded to canvas will live in Google Drive.
 
 ## Pull Requests & Reviews
 
-All code changes intended for main must go through a pull request.
-
-Each pull request should:
-- identify the related GitHub Issue when applicable,
-- summarize the change,
-- satisfy the issue acceptance criteria,
-- pass all currently available checks.
-
-At least one teammate other than the author must review and approve the pull
-request before it is merged.
-
-Reviewers should check correctness, readability, acceptance criteria,
-documentation impact, and available tests or checks.
-
-Pull requests should normally receive an initial review within one working day.
+Pull Requests must fulfill the definition of done, and contribution norm. 
 
 ## CI/CD
 
-A complete CI/CD pipeline has not yet been established.
+Link to pipeline definitions, list mandatory jobs, how to view logs/re-run jobs, and what must pass before merge/release.
 
-The team intends to add automated linting, build, and test checks as the
-application scaffold and tooling mature.
-
-Owner: Ernest, as Quality Owner, will update this section during the sprint
-in which CI is introduced and will document the workflow files and required
-status checks.
+Waiting on OHSU IT input for database and data storage practices.
 
 ## Security & Secrets
 
-Credentials, API keys, authentication secrets, private partner information,
-personal information, and other sensitive data must never be committed to
-the repository.
+State how to report vulnerabilities, prohibited patterns (hard-coded secrets), dependency update policy, and scanning tools.
 
-Secrets will use the project's approved environment/configuration method once
-that method is established.
-
-Potential security concerns should be reported through the team's private
-communication channels rather than posted publicly.
-
-Owner: Ernest will update repository security practices as project security
-requirements are established.
+Waiting on OHSU IT input.
 
 ## Documentation Expectations
 
-Documentation should be updated whenever a change affects setup instructions,
-project behavior, development workflow, or information another contributor
-needs to work on the project.
+Specify what must be updated (README, docs/, API refs, CHANGELOG) and docstring/comment standards.
 
-Technical project documentation will live in the repository.
-
-The README, CONTRIBUTING.md, and AGENTS.md should remain consistent with
-current project practices.
+If any major changes to setup/runtime, update README accordingly. Documentation for other functionality updated during development before pull requests are approved.
 
 ## Release Process
 
-A formal release process has not yet been established because the application
-is still in early development.
-
-Before the first formal release, the team will document:
-- versioning,
-- build and release steps,
-- required release checks,
-- rollback procedures.
-
-Owner: Ernest, as Quality Owner, will update this section before the first
-formal release.
+Release Notes and versioning are separated into the Front-end and the Back-end, these will have separate versions. Each has a file called ReleaseNotes.md. Each time a merge is made into the main branch counts as a release and requires a new version entry in the ReleaseNotes file, but only for the affected component (ie. a backend feature update only requires an entry on the backend release notes.). Each merge into main should increment the front or backend version, i.e. the version after 1.2.3 should be 1.2.4, the one after that, 1.3.4, depending on whether the front end or backend was updated. The middle version number indicates the front end version and the last version number indicates the backend version. If there is a MAJOR release, to be determined by the team, then the initial digit can be incremented. Each merge should also detail what features are being added, in this box.
+**Subject to change with first few releases. 
 
 ## Support & Contact
 
-Development questions should be posted in the appropriate Discord channel.
+Listed in README.md
 
-Questions about sprint scope or workload should be directed to the Project Manager.
-
-Questions about CI, release readiness, or the Definition of Done should be
-directed to the Quality Owner.
-
-Questions about AI use or confidentiality should be directed to the AI Coordinator.
-
-Team members should respond to direct project questions within 24 hours when
-reasonably possible.

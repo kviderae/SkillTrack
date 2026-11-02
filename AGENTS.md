@@ -7,7 +7,11 @@ SkillTrack is a custom educational portfolio app for nursing students.
 Framework: React Native with Expo.
 Language: JavaScript with JSX.
 
-Requirements and detailed design documentation are still being developed.
+The agreed design, including the data model, is `docs/design.md`.
+How to run the project is `README.md`.
+How the team reviews and merges work is `CONTRIBUTION.md`.
+
+Do not copy those documents into this file. Read them.
 
 ## Commands
 
@@ -24,15 +28,16 @@ Sprint workload is planned in Asana.
 Task tracking, acceptance criteria, assignees, and completion live in
 GitHub Issues.
 
-Done means satisfying the Definition of Done in CONTRIBUTING.md.
+Done means satisfying the Definition of Done in CONTRIBUTION.md.
 
 Changes intended for main must go through the team's pull request and review
-process described in CONTRIBUTING.md.
+process described in CONTRIBUTION.md.
 
 ## Not Yet Finalized
 
-Kyohei Yamaguchi and Isaac Hutchison own this file and are responsible for
-keeping it current as the project develops.
+Isaac Hutchison is the AI Coordinator. He owns this file and every AI decision in it, including what may be put into an AI tool.
+
+The unfinished items below are not AI decisions. Each one names its own owner.
 
 The following information cannot yet be finalized:
 
@@ -68,7 +73,7 @@ exists.
 Always:
 - Change only what the current task asks for.
 - Follow the acceptance criteria in the associated GitHub Issue.
-- Follow CONTRIBUTING.md and the team's Definition of Done.
+- Follow CONTRIBUTION.md and the team's Definition of Done.
 
 Ask first before:
 - adding a dependency,
@@ -78,16 +83,12 @@ Ask first before:
 
 Never:
 - commit directly to main,
-- commit credentials, secrets, personal data, or partner data,
-- enter personal, sensitive, confidential, or partner-protected information
-  into an AI tool.
+- commit credentials, secrets, personal data, or partner data.
 
-Until the project partner confirms the approved AI boundary, do not place
-SkillTrack source code, project documents, meeting content, or project data
-into an external AI tool.
-
-Once the partner provides guidance, the AI Coordinator will update this file
-to identify which project materials may enter which approved AI tools.
+AI tools may be used on this project. Do not put student personal information
+into an AI tool. That includes names, email addresses, and any other record
+that identifies a student. Questions about this boundary go to Isaac Hutchison,
+the AI Coordinator.
 
 AI-generated work must still be understood, reviewed, tested, and approved by
 the team before it becomes part of the project.

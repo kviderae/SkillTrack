@@ -33,13 +33,19 @@ Basic JavaScript/JSX formatting, camelCase variables, and expo-router based comp
 
 ## Testing
 
-Currently, testing is done manually, as an automated testing framework has not yet been implemented.
+The project currently uses automated documentation tests through GitHub Actions. These tests verify required project documentation and important scope and privacy requirements.
 
-Before submitting a pull request, contributors should run the application locally when possible and verify that their changes meet the functional and usability requirements outlined in the associated task or GitHub Issue.
+Documentation tests can be run using:
 
-Contributors should also check that their changes do not break existing functionality.
+```bash
+python -m unittest discover -s tests -v
+```
 
-The team plans to implement automated testing in the future. Once a testing framework is established, this section will be updated with the required tests and instructions for running them.
+Application functionality is currently tested manually when a working local environment is available. Before submitting a pull request, contributors should verify that their changes meet the functional and usability requirements outlined in the associated GitHub Issue.
+
+Reviewers should also independently test changes when possible to ensure they work across different environments.
+
+The team plans to introduce automated application testing as development progresses. This section will be updated with additional testing requirements and commands once a framework is established.
 
 ## Definition of Done
 
@@ -48,16 +54,16 @@ A task or change is considered Done when all of the following applicable require
 1. The task has clearly defined acceptance criteria.
 2. All acceptance criteria have been completed and verified.
 3. The implementation meets the requirements of the associated GitHub Issue or sprint.
-4. The contributor has manually tested their changes to verify that they work as intended.
-5. At least one other team member has reviewed the pull request and independently tested the changes on their own machine when the required environment is available.
-6. All currently implemented tests, builds, linting, and CI checks pass, when applicable.
+4. The contributor has manually tested application changes when a working environment is available.
+5. At least one other team member has reviewed and approved the pull request and independently tested functionality when possible.
+6. All currently required automated checks, including documentation tests, pass.
 7. Any required documentation has been updated.
 8. The change does not introduce known issues that prevent the project from being demonstrated or released.
 9. Any required QO, PM, or other role-specific approval has been obtained when applicable.
 
 A pull request is ready to merge once the required review and testing have been completed and all applicable checks have passed.
 
-If a reviewer cannot test the changes locally due to environment limitations, this should be documented in the pull request before merging.
+If independent testing cannot be completed due to environment limitations, this should be documented in the pull request.
 
 ## Contribution Norm
 
@@ -72,17 +78,21 @@ Pull Requests must fulfill the definition of done, and contribution norm.
 
 ## CI/CD
 
-The project does not currently have an automated CI/CD pipeline configured. The team plans to implement one as development progresses to help ensure code quality and consistency.
+The project currently uses GitHub Actions to run automated documentation tests on pull requests and pushes to `main`.
 
-Once implemented, the CI pipeline will automatically check pull requests before changes are merged into `main`. Planned checks include building the application, running automated tests, and checking code formatting and linting.
+These tests verify required project documentation and important scope and privacy requirements. They can also be run locally using:
 
-Contributors will be expected to resolve any failed required checks before their pull requests can be merged.
+```bash
+python -m unittest discover -s tests -v
+```
 
-Until CI/CD is implemented, contributors and reviewers are responsible for manually verifying that changes work as intended and meet the requirements outlined in the Definition of Done.
+The team plans to expand the CI pipeline as application development progresses. Future checks will include automated application testing, linting, and build verification.
+
+Contributors must resolve failed required checks before merging pull requests into `main`. Until application-level checks are implemented, contributors and reviewers are responsible for manually verifying functionality when possible.
 
 The team is currently waiting on input from OHSU IT regarding database and data storage practices, which may affect future CI/CD configuration and deployment procedures.
 
-This section will be updated once the pipeline is established to include workflow files, required checks, instructions for viewing logs and rerunning failed jobs, and any release or deployment procedures.
+This section will be updated as new workflows are introduced, including instructions for viewing logs, rerunning failed jobs, and completing release or deployment procedures.
 
 ## Security & Secrets
 

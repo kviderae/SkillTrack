@@ -2,179 +2,128 @@
 
 ## Overview
 
-SkillTrack is a portfolio for OHSU nursing students (requirements: `docs/requirements.md`). Students record skill check-offs and drug cards. Instructors see progress in the courses they teach. An admin loads people and enrollments from a CSV. The app does not connect to OHSU systems.
+SkillTrack is a portfolio app for OHSU nursing students (see `docs/requirements.md` for full requirements). Students log skill check-offs and drug cards, instructors track progress in the courses they teach, and an admin uploads people and enrollments via CSV. The app does not connect to OHSU systems.
 
-The team has agreed the logical data model below. No part of this system is running on AWS yet.
+Sign-in uses email and password for now. The API is Python, and PostgreSQL runs in Docker on the team's machines. Nothing is deployed. After this repository passes OHSU's security review, the app is hosted on OHSU's servers.
 
 ## Architecture
 
-- Expo app (React Native): the screens. By week 10 this is a design plan or a skeleton, not an installable build.
-- API (API Gateway and Lambda): It is not deployed. Last year's code is in [OHSU-SkillTrack](https://github.com/OHSU-SkillTrack/OHSU-SkillTrack), not in this repository.
-- DynamoDB: the agreed database. The keys are not agreed. See Data.
-- Sign-in: last year's app used Cognito. Whether this app keeps it is still a proposal ([`docs/rfcs/2026-10-25-authentication-authorization.md`](./rfcs/2026-10-25-authentication-authorization.md), Status Proposed).
+At the highest level (C4 Level 1), SkillTrack is a single system used by students, instructors, and admins, with a roster CSV (`email`, `name`, `course code`) as an input.
+
+![SkillTrack context, C4 level 1. People and a roster CSV meet one SkillTrack box.](<./diagrams/OHSU-SkillTrack-Context Diagram.drawio.png>)
+
+Zooming in (C4 Level 2), the system has three parts connected by clear protocols. Admins upload rosters inside the same app—there is no separate admin website.
+
+![SkillTrack containers, C4 level 2. The Expo app calls the API over HTTPS and JSON. The API uses SQL to reach the database.](<./diagrams/Container Diagram.drawio.png>)
+
+- **Expo app (React Native):** The UI for students, instructors, and admins. For Week 10, the goal is a clear design plan or skeleton rather than an installable build.
+- **API:** The only entry point to the data, accepting HTTPS requests with JSON and talking to the database over SQL. It is written in Python, and it is not deployed. Last year's handlers in [OHSU-SkillTrack](https://github.com/OHSU-SkillTrack/OHSU-SkillTrack) do not define this contract.
+- **Database:** PostgreSQL in Docker, using `db/schema.sql`. The local container is how the team shares one set of rows.
+
+Expected load is a single class roster, so scale is not a concern for this project, and response times will not be measured until the API is running. Passwords are stored as Argon2id hashes, and real patient names are never stored. Student names, emails, and check-off history are sensitive data.
 
 ## Interfaces
 
-No HTTP API is specified. There is no OpenAPI file, and last year's handlers are not the contract for the new model.
+There is no HTTP API spec or OpenAPI file yet.
 
-The agreed contract is the logical model in Data. A pass belongs to a student and a skill, not to one course enrollment. A drug card is the drug, a name the student chooses for a case, and the notes for that pair.
+The agreed contract is the data schema below:
+- A **pass** belongs to a student and a skill, not to a single course enrollment.
+- A **drug card** pairs a drug, a student-chosen case label, and notes for that pair.
+- **Login** sends email and password. The API checks the password against the Argon2id hash in `password_hash` and never stores the raw password.
 
 ## Data
 
-The team has agreed these 13 logical entities. The drawing is [`docs/diagrams/skilltrack-er.png`](./diagrams/skilltrack-er.png).
+The diagram below (C4 Level 4) shows 12 tables. Diagram columns use `camelCase`, while SQL names in `db/schema.sql` use `snake_case` (for example, `APP_USER` maps to `app_user`).
 
-![Agreed SkillTrack ER diagram. Thirteen entities for people, skills, check-offs, courses, and drug cards.](./diagrams/skilltrack-er.png)
+![SkillTrack data model, C4 level 4. Twelve tables for people, skills, check-offs, courses, and drug cards.](./diagrams/skilltrack-er.png)
 
-DynamoDB is the agreed database. How these entities map onto tables and keys is proposed in [`docs/rfcs/2026-10-25-dynamodb-tables.md`](./rfcs/2026-10-25-dynamodb-tables.md) and is not accepted. No table for this model has been created.
+The database is PostgreSQL, and `db/schema.sql` is the table contract. The DynamoDB layout in [`docs/rfcs/2026-10-25-dynamodb-tables.md`](./rfcs/2026-10-25-dynamodb-tables.md) is not accepted.
 
-Rows hold student emails, names, and check-off history. `PATIENT_CASE` stores only a label the student chooses, never a real patient. Practice data uses made-up people.
+Tables store student emails, names, and check-off history. `PATIENT_CASE` stores only a student-chosen label—never a real patient's identity—and practice data uses fictional people.
 
 ### How to read the diagram
 
-- Each box is one entity. The top row is the name, and the rows below are its columns.
-- Each row shows, from left to right: type, column name, key, and a note.
-- **PK** (primary key) is the column that identifies one row. In `USER`, email identifies one person.
-- **FK** (foreign key) is a column that points to another entity's PK. `SKILL_RECORD.userEmail` points to `USER.email`, so a record leads back to its student.
-- **UK** is a column whose values must not repeat within the entity.
-- A line connects two related entities. The end with a bar means "one," and the end with the crow's foot means "zero or more." For example, the line between `USER` and `SKILL_RECORD` means one student has zero or more records.
-- "tentative" marks columns the team has not decided to keep yet.
+- Each box is a table, with the table name on top and columns underneath.
+- Columns list type, name, key, and notes from left to right.
+- **PK (Primary Key):** Uniquely identifies a row. In `APP_USER`, `userID` is a UUID PK; `email` is unique (`UK`), not the PK.
+- **FK (Foreign Key):** References another table's PK. Related tables store `userID` rather than email.
+- **UK (Unique):** Values cannot repeat, though empty values may repeat. On `APP_USER`, `email` and `external_subject` are unique. `password_hash` may repeat, and it may be empty.
+- **Relationships:** A bar means "one," and a crow's foot means "zero or more."
+- **tentative:** Marks columns the team has not finalized yet.
 
 ### Groups
 
-| Group | Entities | Purpose |
+| Group | Tables | Purpose |
 | --- | --- | --- |
-| People | `USER` | Students, instructors, and admins |
-| Skills | `SKILL`, `SKILL_PREREQUISITE` | The skill list and prerequisite skills |
-| Practice and check-off | `SKILL_RECORD`, `ATTEMPT`, `QR_CODE` | Each student's records, check-offs, and the QR code used for check-off |
-| Courses | `COURSE`, `ENROLLMENT`, `TEACHES`, `COURSE_SKILL` | Enrollment, teaching assignments, and the skills each course requires |
-| Drug cards | `DRUG`, `PATIENT_CASE`, `DRUG_CASE` | Drug information and per-patient medication notes |
+| People | `APP_USER` | Students, instructors, and admins |
+| Skills | `SKILL` | Shared skill catalog |
+| Practice and check-off | `SKILL_RECORD`, `ATTEMPT`, `QR_CODE` | Student skill records, check-off attempts, and check-off QR codes |
+| Courses | `COURSE`, `ENROLLMENT`, `TEACHES`, `COURSE_SKILL` | Courses, enrollments, teaching assignments, and required skills per course |
+| Drug cards | `DRUG`, `PATIENT_CASE`, `DRUG_CASE` | Drug reference info and per-patient medication notes |
 
-### People: USER
+### People: `APP_USER`
 
-Everyone who uses the app has one row in `USER`. Email is the PK. `role` is Admin, Instructor, or Student, and it decides which screens and permissions the person gets.
+Every user has one row in `APP_USER`, identified by `userID` (PK). `role` (`Admin`, `Instructor`, or `Student`) controls which screens a user sees.
 
-An admin registers students in bulk from a CSV with email, name, and current-term courses. The app does not connect to OHSU systems. The CSV is how data gets in.
+`email` is required and unique (`UK`), and admins can search users by name or email. `password_hash` holds an Argon2id hash of the password, never the typed password, and can be empty when there is no local password. `external_subject` is reserved for future SSO (not email) and remains empty until SSO replaces local login.
 
-### Skills: SKILL and SKILL_PREREQUISITE
+Admins bulk-import students from a CSV containing `email`, `name`, and `course code`, choosing the `term` and `year` on upload. Because the app does not connect to OHSU systems, CSV upload is how rosters enter the system. Term and year live on `ENROLLMENT`, not on the user, so students can practice and pass skills without a cohort year on their profile.
 
-`SKILL` is the list of skills, shared by everyone. Each row is one skill, with a description, a category, and a rubric.
+### Skills: `SKILL`
 
-A skill ID is a number across the whole list, not a number within a course. The skill list is the OCNE document "OCNE Minimum Skill Year 1_Adapted for Monmouth," which the partner Kristen sent by email. Numbering in the order of that document, the 18 skills in NRS 210 are 001–018, and Client Skin Care, the first new skill in NRS 211, is 019.
+`SKILL` holds the shared catalog of skills, each with a description, category, and tentative fields (`steps`, `rubric`, `requiredLabHours`) awaiting partner confirmation (`requiredLabHours` may stay blank).
 
-Skills do not belong to a course. Students can open and practice skills from courses they are not taking.
+Skill IDs are global across the catalog rather than scoped to a course. Following the OCNE document *"OCNE Minimum Skill Year 1_Adapted for Monmouth"* sent by Kirsten, NRS 210 skills are `001–018` and Client Skin Care (the first NRS 211 skill) is `019`.
 
-`SKILL_PREREQUISITE` means "to open this skill, you must first pass that skill." It works like unlocking skills in a game.
+Students can view and practice any skill, including skills outside their current courses or ahead of earlier skills, since instructors still record passes and there is no prerequisite lock table to maintain manually as skills grow.
 
-Example: with 017 Medication calculation and 018 Medication administration, one row saying "018 requires 017" keeps 018 locked until the student passes 017.
+### Practice and check-off: `SKILL_RECORD`, `ATTEMPT`, `QR_CODE`
 
-Prerequisite locks are the team's idea, not a request from the partner. Another option is to open every skill from the start, and the team has not decided yet. If `SKILL_PREREQUISITE` has no rows, nothing is ever locked.
+`SKILL_RECORD` tracks one student's work on one skill (one row per student and skill, independent of course enrollment, so out-of-course practice is captured). `labHours` and `preworkComplete` are tentative and separate from `SKILL.requiredLabHours`.
 
-### Practice and check-off: SKILL_RECORD, ATTEMPT, QR_CODE
+`ATTEMPT` records each check-off (`evaluatedBy`, setting, result: `pass` or `retest`, and feedback). `setting` is required and is `Clinical`, `Skills lab`, or `Simulation`. `evaluatedBy` stores an `APP_USER` id. The check-off screen records an instructor, and the column does not check `role`. A skill counts as passed once it has a `pass` row in `ATTEMPT`.
 
-`SKILL_RECORD` is one student's record for one skill. There is one row per student and skill. It does not depend on enrollment, so practice on skills outside the student's courses is recorded too.
+`QR_CODE` initiates a check-off: a student displays a QR code for a skill record, and when an instructor scans it:
+1. The QR token resolves to `recordId`.
+2. `recordId` identifies the `SKILL_RECORD` row.
+3. That record gives `skillId` and `userID` (the student's `APP_USER` row), so no separate profile QR code is needed.
 
-`ATTEMPT` is one check-off on a record. It stores who evaluated (`evaluatedBy`), the setting (Clinical, Lecture, or Simulation), the result (pass or retest), and feedback. A skill is passed when this entity has a pass row for it.
+### Courses: `COURSE`, `ENROLLMENT`, `TEACHES`, `COURSE_SKILL`
 
-`QR_CODE` starts a check-off. The student shows the QR code for a skill record, and when the instructor scans it, the app follows this path:
+- `COURSE`: One row per course code (such as `NRS 210`), reused across terms rather than duplicated per term.
+- `ENROLLMENT`: Tracks student course enrollments per term (`Spring`, `Summer`, `Winter`, `Fall`), with PK `(userID, courseId, term, year)`. The CSV upload enrolls students only, so instructors stay off the roster. The table stores `userID` and does not check `role`.
+- `TEACHES`: Maps instructors to the courses they teach, since the `Instructor` role alone does not say which courses. The table stores `userID` and does not check `role`.
+- `COURSE_SKILL`: Maps required skills to courses and flags whether passing is required (`requiredToPass`). Shared skills keep one ID across courses (for example, Pain Assessment `014` is referenced by both NRS 210 and NRS 211).
 
-1. The QR token gives the `recordId`
-2. The `recordId` gives one `SKILL_RECORD` row
-3. That row's `skillId` gives the skill, and its `userEmail` gives the `USER` row, which is the student's profile
+Course progress is assembled dynamically rather than stored on course tables:
+1. Verify the instructor teaches the course via `TEACHES`.
+2. Get enrolled students for the selected term and year via `ENROLLMENT`.
+3. Get the course's skills via `COURSE_SKILL`.
+4. Look up `SKILL_RECORD` and `ATTEMPT` for each student and skill (no record means not started).
 
-Because the skill record holds the student's email as an FK, no separate profile QR code is needed.
+Because passes belong to `(student, skill)`, passing a skill in NRS 210 carries over as passed in NRS 211.
 
-### Courses: COURSE, ENROLLMENT, TEACHES, COURSE_SKILL
+### Drug cards: `DRUG`, `PATIENT_CASE`, `DRUG_CASE`
 
-`COURSE` is the list of courses, such as NRS 210.
+Based on Marina's *"Drug Card Split into Drug and Cases"*, drug cards separate general drug reference info from patient-specific clinical notes.
 
-`ENROLLMENT` records which students take which courses. One student takes several courses, and one course has many students. This many-to-many relationship does not fit in one column on `USER` or `COURSE`, so it has its own entity. With it, instructors can see a student's courses, and students can see their own.
-
-`TEACHES` records which instructors teach which courses. A role of Instructor only says that the person is an instructor. It does not say which courses they teach, so that is stored separately. Instructors are not put in `ENROLLMENT`, so they do not appear on the student roster.
-
-`COURSE_SKILL` records which skills a course requires and whether each is required to pass (`requiredToPass`). Several courses can require the same skill. For example, Pain Assessment (014) is in both NRS 210 and NRS 211. It does not get a new ID for 211. Both courses point to 014.
-
-Progress is not stored on the course entities. When an instructor opens a course, the app builds the view like this:
-
-1. `TEACHES` confirms the instructor teaches the course
-2. `ENROLLMENT` lists the course's students
-3. `COURSE_SKILL` lists the course's skills
-4. For each student and skill, the app looks up `SKILL_RECORD` and reads its `ATTEMPT` rows. No record means not started
-
-A pass belongs to the student and the skill, so a skill passed in 210 also shows as passed in 211.
-
-### Drug cards: DRUG, PATIENT_CASE, DRUG_CASE
-
-This part is based on Marina's document "Drug Card Split into Drug and Cases." See it for the field split and the screen sketches.
-
-Nursing students write down both general information about a drug and information specific to the patients they care for in clinicals. That is why drug cards have two layers.
-
-`DRUG` holds information about the drug itself: generic name, trade names, pronunciation, classes, routes, normal dosage range, IV compatibility, and common side effects. Each student has their own drug cards, with one card per generic name. The IV compatibility field is shown only when IV is one of the routes.
-
-`PATIENT_CASE` tells a student's patients apart. Real patient information cannot be stored, so it holds only a name the student chooses, such as "Clinical Week 3 Pt A." `active` means the student is currently caring for this patient. It is used to filter the drug list to drugs that have an active patient.
-
-`DRUG_CASE` is "this drug for this patient." It holds dose, frequency, route for this patient, onset, peak, duration, mechanism of action, why the patient is getting it, interactions with other medications, lab value changes, patient teaching, assessment before giving it, when to hold it, and evaluation.
-
-One drug is given to many patients, and one patient takes many drugs. So patients are not placed under drugs. `DRUG_CASE` holds each pairing instead. The same drug cannot be added to the same patient twice.
-
-### One term, step by step
-
-This example is how the agreed model behaves. The names are the team's example, not production data.
-
-| Person | Role | Courses |
-| --- | --- | --- |
-| Kristen | Instructor | Teaches NRS 210 |
-| Alex | Instructor | Teaches NRS 211 |
-| Kyohei | Student | 210 |
-| Ernest | Student | 210 |
-| Marina | Student | 210 and 211 |
-| Isaac | Student | 211 |
-
-Marina is the only student in both courses, so she is the person who can show a pass carrying from 210 into 211.
-
-**Registration.** When the admin uploads the CSV, these rows are created:
-
-- One `USER` row for each of the six people
-- `ENROLLMENT`: Kyohei–210, Ernest–210, Marina–210, Marina–211, Isaac–211
-- `TEACHES`: Kristen–210, Alex–211
-
-**Students look at skills.** All four students can open every skill in the list. When they view their own course skills, Kyohei sees 001–018 from 210, and Isaac sees the 211 skills, such as 019 Client Skin Care and 014 Pain Assessment. Each skill also shows whether it is required to pass. Isaac is not taking 210, but he can practice 002 Handwashing. That practice is saved in Isaac's `SKILL_RECORD`.
-
-**Prerequisites, if the team uses locks.** Kyohei has passed 017 Medication calculation, so 018 Medication administration is open. Ernest has not passed 017 yet, so 018 stays locked. A retest alone keeps it locked.
-
-**A check-off with a QR code.**
-
-1. Kyohei shows the QR code for his Handwashing record
-2. Kristen scans it and sees the skill name and Kyohei's profile (name, role, and year)
-3. Kristen records the result. `ATTEMPT` gets one row with evaluator Kristen, setting Simulation, result pass, and her comments
-
-**Instructors check progress.** When Kristen opens 210, she sees Kyohei, Ernest, and Marina. Isaac is not in 210, so he does not appear. Kyohei on 002 is passed. Ernest on 002 has no record, so it is not started.
-
-When Alex opens 211, he sees Marina and Isaac. Marina on 014 Pain Assessment passed it in 210, so it shows as passed in 211 too. She does not need to redo it. Isaac practiced 002, but 002 is not a 211 skill, so it does not appear here.
-
-**A student writes drug cards.**
-
-1. Kyohei creates a `DRUG` for Acetaminophen (trade name Tylenol, route PO, and so on)
-2. With "create new patient and add this drug," he creates "Clinical Week 3 Pt A" and writes the dose, frequency, and reason for this patient
-3. Adding another drug to the same patient adds another `DRUG_CASE` row for that patient
-4. When his time with the patient ends, he turns off `active`. The drug then no longer appears under the "has an active patient" filter
+- `DRUG`: Stores each student's per-generic-name drug card (generic name, comma-separated trade names and routes, and a tentative single text field for normal dosage range). IV compatibility displays only when `IV` is among the routes.
+- `PATIENT_CASE`: Uses a student-chosen label only (such as `"Clinical Week 3 Pt A"`), never real patient data. `active` indicates whether the student is currently caring for the patient to filter active drug cards. Field order is fixed, and Study mode (hiding fields for self-testing) is handled in the UI.
+- `DRUG_CASE`: Joins a `DRUG` and a `PATIENT_CASE` (dose, frequency, patient-specific route, onset, peak, duration, mechanism of action, indication/reason, drug interactions, lab effects, patient teaching, pre-administration assessment, hold criteria, and evaluation). Duplicate `(patient, drug)` pairs are disallowed.
 
 ## Deployment
 
-The week 10 production target, agreed with the partner Kristen, is that the database and the API are set up and serving requests, and the frontend is either a clear design plan or a skeleton. An installable app is not part of this target.
+Per agreement with Kirsten, the Week 10 target is a running database and API serving requests, with the frontend as a design plan or skeleton (an installable app is out of scope).
 
-The AWS account is owned by Kyohei Yamaguchi. OHSU IT had not been contacted as of 1 November 2026, so the account is not theirs.
+Development stays on a shared local Docker setup. The Python API and PostgreSQL are not deployed.
 
-Nothing for this project is deployed. There is no second account and no preview environment. Once a stack exists, a bad change is undone by deploying the previous template again. That has not been tried, because there is no stack yet.
+The hosting plan is OHSU's servers. This repository goes through OHSU's security review first. If the review passes, the app is placed on their servers. The app still does not read or write OHSU's other systems, so rosters still enter through the CSV. SSO still waits on OHSU IT (`R-1` in [`docs/risks.md`](./risks.md)). A personal AWS account is not the hosting plan.
 
 ## Open questions
 
-- Which DynamoDB keys implement the 13 entities. The RFC above is Proposed.
-- Whether sign-in stays on Cognito. The authentication RFC is Proposed, and it says the identity provider is not confirmed.
-- Whether a skill stays locked until its prerequisite is passed. That lock is a team idea, not a partner request.
-- Whether normal dosage ranges by age, weight, gender, and pregnancy are split into their own entity.
-- Whether trade names and routes are their own entities instead of text.
-- Whether students can reorder the per-patient fields.
-- Whether the term is part of what identifies a course. Right now one course code is one row.
-- Whether the "tentative" columns (lab hours, prework, steps, and so on) stay.
-
-Study mode, which hides fields so students can memorize them, is a screen feature, so no entity was added for it.
+- When will OHSU IT confirm SSO to replace email/password (`password_hash` stays on `APP_USER` until then)?
+- Should `SKILL.steps`, `SKILL.rubric`, and `SKILL.requiredLabHours` stay, pending partner confirmation?
+- Should `SKILL_RECORD.labHours` and `preworkComplete` stay?
+- Should normal dosage range stay a single text field until partner drug card examples show separate adult and child ranges?
+- What are the exact HTTP API paths, request/response JSON shapes, and error codes?
+- Beyond pointing to a skill record and expiring, what other requirements apply to QR tokens?

@@ -1,6 +1,6 @@
 # Risks
 
-**Objective:** By the week 10 production target agreed with Kristen, the database and API for the agreed new model are set up and serving requests, the frontend is a skeleton or clear design plan, and student data is protected.
+**Objective:** By the week 10 production target agreed with Kirsten, the database and API for the agreed new model are set up and serving requests, the frontend is a skeleton or clear design plan, and student data is protected.
 
 Each risk needs:
 
@@ -18,24 +18,24 @@ Each risk needs:
 
 ### R-1 - business - H/H
 
-(OHSU IT hasn't been cooperative with scheduling a meeting with our project partner; sign-in, storage, and hosting all wait on them)
+(OHSU IT has not reviewed this repository; SSO and the move onto their servers wait on that review)
 
-OHSU IT has been delaying meeting our project partner, and we were not given permission to contact directly. Until they answer, the identity provider, data storage practices, security rules, and hosting stay undecided.
+OHSU IT has been delaying meeting our project partner, and we were not given permission to contact them directly. The hosting target is their servers, but only after this repository passes their security review. Until they answer, SSO and the security rules stay open.
 
 * **Owner:** Marina & Kyohei
-* **Response:** Marina will follow up with a partner about scheduling a meeting. Our preferred team member to attend the OHSU IT meeting is Kyohei, as he will be managing our database.
+* **Response:** Marina will follow up with the partner about scheduling a meeting. Our preferred team member to attend the OHSU IT meeting is Kyohei, as he will be managing our database. Development continues on the shared local Docker setup.
 * **Start by:** Sprint 2 end (Nov 8).
 * **Trigger:** No reply or named reviewer two weeks after asking.
 
 ### R-2 - team - M/H
 
-(one person holds the AWS account; no deploy has been tried)
+(the personal AWS account is not the host; no deploy to OHSU has been tried)
 
-As a temporary solution to R-1, we have pivoted to a personal AWS account for hosting. The AWS account is owned by Kyohei personally and is not OHSU's. If Kyohei is unavailable, no one else can deploy or roll back, and the rollback (redeploy the previous template) has never been tried because no stack exists. All teammates have access to Kyohei’s account, but this set up is not ideal longterm.
+The earlier idea of hosting on Kyohei's personal AWS account is not the plan. The app stays on the shared local Docker setup until OHSU's security review passes, and then it moves to OHSU's servers. No one has deployed there, and the steps for that move are not written.
 
 * **Owner:** Kyohei
-* **Response:** Keep all infrastructure in the template, write the deploy steps down, and pair on the first deploy and a test rollback.
-* **Trigger:** A deploy is needed while Kyohei is unavailable.
+* **Response:** Keep developing against the local Docker database. Do not deploy to the personal AWS account. Write the OHSU deploy steps after the security review says the repository can be hosted.
+* **Trigger:** A deploy is attempted before the security review passes.
 
 ### R-3 - technical - M/M
 

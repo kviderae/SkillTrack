@@ -24,12 +24,17 @@ Expected load is a single class roster, so scale is not a concern for this proje
 
 ## Interfaces
 
-There is no HTTP API spec or OpenAPI file yet.
+There is no OpenAPI file yet. Paths and error codes are still open. These three calls are the first contract, and they do not add a session table.
 
-The agreed contract is the data schema below:
+- **Login** sends `email` and `password`. The API lowercases `email` before lookup, checks the password against the Argon2id hash in `password_hash`, and never stores the raw password. Success returns `user_id` and `role`. An empty `password_hash` cannot succeed. The example.com users in `db/seed.sql` share one local password so this call can be tried.
+- **Skill list** returns every row of the shared `skill` catalog: `skill_id`, `name`, `description`, and `category`. `skill_id` stays text so leading zeros remain. The call omits the tentative columns `steps`, `rubric`, and `required_lab_hours`. It is not a student's progress.
+- **Course list** returns every `course` row: `course_id`, `course_code`, `name`, and `short_description`. It is not the caller's enrollments. `course_code` is the code, such as `NRS210`. `name` is the label, such as `NRS 210`.
+
+Skill list and course list do not depend on who called them. A later call that needs the caller waits until this contract says how that caller is identified.
+
+The agreed data rules below still hold:
 - A **pass** belongs to a student and a skill, not to a single course enrollment.
 - A **drug card** pairs a drug, a student-chosen case label, and notes for that pair.
-- **Login** sends email and password. The API checks the password against the Argon2id hash in `password_hash` and never stores the raw password.
 
 ## Data
 
@@ -67,7 +72,7 @@ Every user has one row in `APP_USER`, identified by `userID` (PK). `role` (`Admi
 
 `email` is required and unique (`UK`), and admins can search users by name or email. `password_hash` holds an Argon2id hash of the password, never the typed password, and can be empty when there is no local password. `external_subject` is reserved for future SSO (not email) and remains empty until SSO replaces local login.
 
-Admins bulk-import students from a CSV containing `email`, `name`, and `course code`, choosing the `term` and `year` on upload. Because the app does not connect to OHSU systems, CSV upload is how rosters enter the system. Term and year live on `ENROLLMENT`, not on the user, so students can practice and pass skills without a cohort year on their profile.
+Admins bulk-import students from a CSV containing `email`, one `name` field, and `course code`, choosing the `term` and `year` on upload. The import splits that name into `first_name` and `last_name`. `APP_USER` has no single name column. The course code matches `course.course_code`, such as `NRS210`, not the display name `NRS 210`. Because the app does not connect to OHSU systems, CSV upload is how rosters enter the system. Term and year live on `ENROLLMENT`, not on the user, so students can practice and pass skills without a cohort year on their profile.
 
 ### Skills: `SKILL`
 
@@ -90,7 +95,7 @@ Students can view and practice any skill, including skills outside their current
 
 ### Courses: `COURSE`, `ENROLLMENT`, `TEACHES`, `COURSE_SKILL`
 
-- `COURSE`: One row per course code (such as `NRS 210`), reused across terms rather than duplicated per term.
+- `COURSE`: One row per course, reused across terms rather than duplicated per term. `course_code` is the code, such as `NRS210`. `name` is the label, such as `NRS 210`.
 - `ENROLLMENT`: Tracks student course enrollments per term (`Spring`, `Summer`, `Winter`, `Fall`), with PK `(userID, courseId, term, year)`. The CSV upload enrolls students only, so instructors stay off the roster. The table stores `userID` and does not check `role`.
 - `TEACHES`: Maps instructors to the courses they teach, since the `Instructor` role alone does not say which courses. The table stores `userID` and does not check `role`.
 - `COURSE_SKILL`: Maps required skills to courses and flags whether passing is required (`requiredToPass`). Shared skills keep one ID across courses (for example, Pain Assessment `014` is referenced by both NRS 210 and NRS 211).
@@ -125,5 +130,5 @@ The hosting plan is OHSU's servers. This repository goes through OHSU's security
 - Should `SKILL.steps`, `SKILL.rubric`, and `SKILL.requiredLabHours` stay, pending partner confirmation?
 - Should `SKILL_RECORD.labHours` and `preworkComplete` stay?
 - Should normal dosage range stay a single text field until partner drug card examples show separate adult and child ranges?
-- What are the exact HTTP API paths, request/response JSON shapes, and error codes?
+- What are the HTTP paths and error codes for login, skill list, and course list, and how does a later call identify the caller?
 - Beyond pointing to a skill record and expiring, what other requirements apply to QR tokens?

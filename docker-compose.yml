@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: skilltrack
+      POSTGRES_PASSWORD: skilltrack
+      POSTGRES_DB: skilltrack
+    ports:
+      - "1234:5432"
+    volumes:
+      - skilltrack_pg:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+
+volumes:
+  skilltrack_pg:

@@ -8,7 +8,7 @@
 
 SkillTrack is a planned educational portfolio app for OHSU nursing students. Students use it to track clinical skill practice and check-offs and to organize drug cards. Instructors review progress in courses they teach and record check-off outcomes. An administrator imports people and course enrollments from a CSV file.
 
-The project does **not** connect to OHSU systems. The current repository contains planning documentation, not a runnable application. The architecture and implementation details described in proposed RFCs are not final decisions.
+The project does **not** read or write OHSU's other systems. Development uses a shared local Docker setup. The app is hosted on OHSU's servers only after this repository passes their security review. The architecture and implementation details described in proposed RFCs are not final decisions.
 
 ## 2. User roles
 
@@ -30,7 +30,7 @@ The project does **not** connect to OHSU systems. The current repository contain
 - **FR-05 — Shared skill catalog:** Students shall be able to browse a shared catalog of skills, including each skill's description, category, and rubric where provided.
 - **FR-06 — Practice outside enrolled courses:** A student shall be able to view and practice a catalog skill even when the skill is not required by one of their current courses.
 - **FR-07 — One record per student and skill:** Progress shall be associated with a student and a skill, not solely with a course enrollment. A student's pass for a skill shall be visible anywhere that same skill is required.
-- **FR-08 — Check-off history:** The system shall record check-off attempts, including the evaluator, setting, result (pass or in progress), and feedback when supplied.
+- **FR-08 — Check-off history:** The system shall record check-off attempts, including the evaluator, setting, result (pass or retest), and feedback when supplied. No attempt means no row.
 - **FR-09 — Progress status:** The student and authorized instructors shall be able to distinguish a skill that has not been started from one with recorded attempts, and one that has been passed.
                                     - **FR-10 — Course skill requirements:** A course view shall identify the skills associated with that course and whether each skill is required to pass.
 - **FR-11 — Instructor course scope:** An instructor shall see progress for students enrolled in courses they teach, not unrelated course rosters.
@@ -65,24 +65,23 @@ The project does **not** connect to OHSU systems. The current repository contain
 These are current project facts, not claims that the implementation already exists:
 
 - The intended frontend direction is React Native with Expo and JavaScript/JSX.
-- The agreed logical model has 13 entities documented in [design.md](./design.md).
-- API Gateway and Lambda are the intended request path, but the API is not deployed and no HTTP contract has been specified.
-- DynamoDB is the agreed database service, but the table/key mapping remains proposed and no tables for this model have been created.
-- Cognito is being considered for authentication, but the identity provider and authorization implementation have not been finalized.
-- The application scaffold, local run commands, linting tools, test framework, and installable build are not present yet.
+- The data model has 12 tables, documented in [design.md](./design.md) and created by `db/schema.sql`. There is no prerequisite table.
+- The API is Python. No HTTP contract is specified, and the API is not deployed.
+- The database is PostgreSQL in local Docker. `db/schema.sql` is the schema. The team shares that database while developing.
+- Sign-in is email and password for now. The password is stored as an Argon2id hash. SSO waits on OHSU IT.
+- An installable mobile build is not in this repository.
 
 ## 7. Explicitly undecided
 
 The following items must not be treated as settled requirements or implemented assumptions until the team records a decision:
 
-1. Physical DynamoDB table layout, primary keys, indexes, and access patterns.
-2. Final identity provider and authentication configuration (waitinng on OHSU).
-3. Whether skills can be locked behind prerequisites.
-4. Final drug-card fields and whether some fields become separate entities.
-5. QR token structure, expiration, and security controls.
-6. The HTTP API contract, including endpoints, request/response schemas, and error responses.
-7. Final app scaffold, dependencies, local setup, linting, test framework, and build commands.
-8. Additional partner privacy, hosting, retention, and deployment constraints.
+1. When SSO replaces email and password. OHSU IT has not answered.
+2. Whether the tentative skill text, required lab hours, student lab hours, and prework columns stay.
+3. Whether the normal dosage range stays one text field.
+4. QR token rules beyond the columns already in the schema.
+5. The HTTP API contract, including endpoints, request/response schemas, and error responses.
+6. Final app scaffold, dependencies, local setup, linting, test framework, and build commands.
+7. Additional partner privacy, hosting, retention, and deployment constraints.
 
 ## 8. Acceptance and verification
 

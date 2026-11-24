@@ -24,13 +24,11 @@ Expected load is a single class roster, so scale is not a concern for this proje
 
 ## Interfaces
 
-There is no OpenAPI file yet. Paths and error codes are still open. These three calls are the first contract, and they do not add a session table.
+There is no OpenAPI file yet. Login is the only HTTP contract, and it does not add a session table. JSON keys use the diagram's camelCase names, such as `userID`. SQL names in `db/schema.sql` stay `snake_case`. The API process runs on the host, in a local virtual environment. It reads `SKILLTRACK_DB_HOST`, `SKILLTRACK_DB_PORT`, `SKILLTRACK_DB_USER`, `SKILLTRACK_DB_PASSWORD`, and `SKILLTRACK_DB_NAME` from the environment. For local Docker those values live in `.env`, copied from `.env.example`. The API is not itself a Docker service.
 
-- **Login** sends `email` and `password`. The API lowercases `email` before lookup, checks the password against the Argon2id hash in `password_hash`, and never stores the raw password. Success returns `user_id` and `role`. An empty `password_hash` cannot succeed. The example.com users in `db/seed.sql` share one local password so this call can be tried.
-- **Skill list** returns every row of the shared `skill` catalog: `skill_id`, `name`, `description`, and `category`. `skill_id` stays text so leading zeros remain. The call omits the tentative columns `steps`, `rubric`, and `required_lab_hours`. It is not a student's progress.
-- **Course list** returns every `course` row: `course_id`, `course_code`, `name`, and `short_description`. It is not the caller's enrollments. `course_code` is the code, such as `NRS210`. `name` is the label, such as `NRS 210`.
+- **Login** is `POST /login`. The body is JSON with `email` and `password`. The API lowercases `email` before lookup, checks the password against the Argon2id hash in `password_hash`, and never stores the raw password. Success is `200` and returns `userID` and `role`. A missing field or a body that is not JSON is `400`. An unknown email, an empty `password_hash`, or a password that does not match is `401` with the same error, so the response does not say which one failed. The example.com users in `db/seed.sql` share one local password so this call can be tried.
 
-Skill list and course list do not depend on who called them. A later call that needs the caller waits until this contract says how that caller is identified.
+Any other path is `404`. A path used with the wrong method is `405`. Login does not remember the caller. A later call that needs the caller waits until this contract says how that caller is identified.
 
 The agreed data rules below still hold:
 - A **pass** belongs to a student and a skill, not to a single course enrollment.
@@ -130,5 +128,5 @@ The hosting plan is OHSU's servers. This repository goes through OHSU's security
 - Should `SKILL.steps`, `SKILL.rubric`, and `SKILL.requiredLabHours` stay, pending partner confirmation?
 - Should `SKILL_RECORD.labHours` and `preworkComplete` stay?
 - Should normal dosage range stay a single text field until partner drug card examples show separate adult and child ranges?
-- What are the HTTP paths and error codes for login, skill list, and course list, and how does a later call identify the caller?
+- How does a call after login identify the caller? Login does not keep a session. Owner: Marina Moger.
 - Beyond pointing to a skill record and expiring, what other requirements apply to QR tokens?

@@ -8,6 +8,16 @@ export default function UserProfileScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>User Dashboard</Text>
+      <Text>
+
+      </Text>
+      <Link href='/userDashboard/[id]'>Individual User Info</Link>
+      <Text>
+
+
+      </Text>
+      <Link href='/userDashboard/settings'>Settings Page</Link>
+
     </View>
   );
 }

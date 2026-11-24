@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { Link } from 'expo-router'
 
 import EditScreenInfo from '@/components/EditScreenInfo';
 import { Text, View } from '@/components/Themed';
@@ -7,6 +8,16 @@ export default function CasesScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Cases Screen</Text>
+      <Text>
+        
+      </Text>
+      <Link href='/cases/create_case'> Create Case Page</Link>
+      <Text>
+
+
+
+      </Text>
+      <Link href='/cases/[id]'> Case Details Page</Link>
     </View>
   );
 }

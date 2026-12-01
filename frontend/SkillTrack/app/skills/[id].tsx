@@ -13,7 +13,7 @@ export default function DrugCardScreen() {
         <Text style={styles.title}>Skill Rubric/Description Display</Text>
 
         <Text style={styles.subtitle}>
-          This is a placeholder page for the individual skill rubrics: {id}.
+          This is a placeholder page for the individual skill pages: {id}.
 
           Here is where API will call a specific Skill information that is provided by OHSU. Will give options to input progress to keep track of requirements completed.
 

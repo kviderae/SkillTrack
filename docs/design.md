@@ -118,9 +118,9 @@ Based on Marina's *"Drug Card Split into Drug and Cases"*, drug cards separate g
 
 Per agreement with Kirsten, the Week 10 target is a running database and API serving requests, with the frontend as a design plan or skeleton (an installable app is out of scope).
 
-Development stays on a shared local Docker setup. The Python API and PostgreSQL are not deployed.
+The slice that runs is local. PostgreSQL is in Docker, and the Python API serves `POST /login` on `127.0.0.1:8000`. `README.md` is the clean-clone path. Nothing is deployed to OHSU, and a personal AWS account is not the host.
 
-The hosting plan is OHSU's servers. This repository goes through OHSU's security review first. If the review passes, the app is placed on their servers. The app still does not read or write OHSU's other systems, so rosters still enter through the CSV. SSO still waits on OHSU IT (`R-1` in [`docs/risks.md`](./risks.md)). A personal AWS account is not the hosting plan.
+The hosting plan is OHSU's servers, after this repository passes their security review. That review has not been requested (`R-1` in [`docs/risks.md`](./risks.md)). If the review passes, the app is placed on their servers. The app still does not read or write OHSU's other systems, so rosters still enter through the CSV. SSO still waits on OHSU IT. Changes are exercised on the local Docker database before that move, and a bad change is reverted by the pull request (`R-2`).
 
 ## Open questions
 

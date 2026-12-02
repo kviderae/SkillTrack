@@ -1,16 +1,18 @@
 SkillTrack
 A planned educational portfolio app for nursing students to track clinical skill check-offs and organize drug cards.
 
-Project status
-This repository currently contains project planning and design documentation. It does not yet contain a runnable Expo app, a deployed API, or a provisioned DynamoDB data model. Do not expect npm install, an Expo start command, or an application build to work until the team adds and documents the actual scaffold.
+## Project status
+This repository currently contains project planning and design documentation, and a skeleton app with only navigation and a very basic framework provided. It does not yet contain a deployed API, or a provisioned DynamoDB data model. Do not expect npm install, an Expo start command, or an application build to work until the team adds and documents the actual scaffold.
 
-Start here
+## Start here
 Requirements — functional scope, privacy boundaries, quality requirements, and open decisions.
 System design — agreed logical model and current architecture status.
 Contributing guide — branching, pull requests, reviews, and Definition of Done.
 Agent guidance — project constraints and current tooling status.
 RFCs — proposals for architecture decisions that have not necessarily been accepted.
-Current automated checks
+frontend\SkillTrack: Reac Native Expo App. Contains a navigation skeleton as the foundation of our app. Startup guide found in docs\app_setup.md
+
+Current automated checks:
 GitHub Actions runs documentation baseline tests on pull requests and pushes to main:
 
 python -m unittest discover -s tests -v

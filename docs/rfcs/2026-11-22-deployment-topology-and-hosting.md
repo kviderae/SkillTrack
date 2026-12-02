@@ -4,10 +4,10 @@
 | ----- | :---: |
 | Author | Isaac Hutchison |
 | Date | 10-25-2026 |
-| Status | Proposed |
-| Decision Date |  |
-| Deciders |  |
-| Superseded by |  |
+| Status | Rejected |
+| Decision Date | 12-1-2026 |
+| Deciders | Team |
+| Superseded by | N/A |
 
 ## **1\. Problem and Context**
 

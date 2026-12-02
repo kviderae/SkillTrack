@@ -1,8 +1,8 @@
 SkillTrack
 A planned educational portfolio app for nursing students to track clinical skill check-offs and organize drug cards.
 
-Project status
-This repository has a local PostgreSQL database and a Python login API. It does not yet contain a runnable Expo app, and the API is not deployed.
+## Project status
+This repository has a local PostgreSQL database, a Python login API, and an Expo navigation skeleton. The API is not deployed.
 
 ## Setup
 
@@ -42,13 +42,15 @@ A wrong password is HTTP 401:
 
 The seed password `skilltrack-seed` is for the example.com users only. Any other path is HTTP 404. `GET /login` is HTTP 405.
 
-Start here
+## Start here
 Requirements — functional scope, privacy boundaries, quality requirements, and open decisions.
 System design — agreed logical model and current architecture status.
 Contributing guide — branching, pull requests, reviews, and Definition of Done.
 Agent guidance — project constraints and current tooling status.
 RFCs — proposals for architecture decisions that have not necessarily been accepted.
-Current automated checks
+`frontend/SkillTrack` is the React Native Expo app. It contains a navigation skeleton. Its startup guide is `docs/app_setup.md`.
+
+Current automated checks:
 GitHub Actions runs documentation baseline tests on pull requests and pushes to main:
 
 python -m unittest discover -s tests -v

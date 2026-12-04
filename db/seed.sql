@@ -6,13 +6,15 @@ TRUNCATE
     skill
 RESTART IDENTITY CASCADE;
 
-INSERT INTO app_user (user_id, email, first_name, last_name, role) VALUES
-    ('00000000-0000-4000-8000-000000000001', 'kirsten.instructor@example.com', 'Kirsten', NULL, 'Instructor'),
-    ('00000000-0000-4000-8000-000000000002', 'alex.instructor@example.com', 'Alex', NULL, 'Instructor'),
-    ('00000000-0000-4000-8000-000000000003', 'kyohei.student@example.com', 'Kyohei', NULL, 'Student'),
-    ('00000000-0000-4000-8000-000000000004', 'ernest.student@example.com', 'Ernest', NULL, 'Student'),
-    ('00000000-0000-4000-8000-000000000005', 'marina.student@example.com', 'Marina', NULL, 'Student'),
-    ('00000000-0000-4000-8000-000000000006', 'isaac.student@example.com', 'Isaac', NULL, 'Student');
+-- Local seed only. Every example.com user signs in with skilltrack-seed.
+-- The value below is an Argon2id hash of that password, not the password itself.
+INSERT INTO app_user (user_id, email, first_name, last_name, role, password_hash) VALUES
+    ('00000000-0000-4000-8000-000000000001', 'kirsten.instructor@example.com', 'Kirsten', NULL, 'Instructor', '$argon2id$v=19$m=65536,t=3,p=4$hFrAuw7peeQyk/Eos3zwEA$ZVVjTITh4RVLUC4muQECkvHb1rlGiL6fuJjUKas/BVM'),
+    ('00000000-0000-4000-8000-000000000002', 'alex.instructor@example.com', 'Alex', NULL, 'Instructor', '$argon2id$v=19$m=65536,t=3,p=4$hFrAuw7peeQyk/Eos3zwEA$ZVVjTITh4RVLUC4muQECkvHb1rlGiL6fuJjUKas/BVM'),
+    ('00000000-0000-4000-8000-000000000003', 'kyohei.student@example.com', 'Kyohei', NULL, 'Student', '$argon2id$v=19$m=65536,t=3,p=4$hFrAuw7peeQyk/Eos3zwEA$ZVVjTITh4RVLUC4muQECkvHb1rlGiL6fuJjUKas/BVM'),
+    ('00000000-0000-4000-8000-000000000004', 'ernest.student@example.com', 'Ernest', NULL, 'Student', '$argon2id$v=19$m=65536,t=3,p=4$hFrAuw7peeQyk/Eos3zwEA$ZVVjTITh4RVLUC4muQECkvHb1rlGiL6fuJjUKas/BVM'),
+    ('00000000-0000-4000-8000-000000000005', 'marina.student@example.com', 'Marina', NULL, 'Student', '$argon2id$v=19$m=65536,t=3,p=4$hFrAuw7peeQyk/Eos3zwEA$ZVVjTITh4RVLUC4muQECkvHb1rlGiL6fuJjUKas/BVM'),
+    ('00000000-0000-4000-8000-000000000006', 'isaac.student@example.com', 'Isaac', NULL, 'Student', '$argon2id$v=19$m=65536,t=3,p=4$hFrAuw7peeQyk/Eos3zwEA$ZVVjTITh4RVLUC4muQECkvHb1rlGiL6fuJjUKas/BVM');
 
 INSERT INTO course (course_id, course_code, name, short_description) VALUES
     ('NRS210', 'NRS210', 'NRS 210', NULL),

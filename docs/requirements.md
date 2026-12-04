@@ -62,11 +62,11 @@ The project does **not** read or write OHSU's other systems. Development uses a 
 
 ## 6. Current technical baseline
 
-These are current project facts, not claims that the implementation already exists:
+These are current project facts:
 
 - The intended frontend direction is React Native with Expo and JavaScript/JSX.
 - The data model has 12 tables, documented in [design.md](./design.md) and created by `db/schema.sql`. There is no prerequisite table.
-- The API is Python. No HTTP contract is specified, and the API is not deployed.
+- The API is Python. The only HTTP contract is `POST /login`, specified in [design.md](./design.md). It runs locally and is not deployed.
 - The database is PostgreSQL in local Docker. `db/schema.sql` is the schema. The team shares that database while developing.
 - Sign-in is email and password for now. The password is stored as an Argon2id hash. SSO waits on OHSU IT.
 - An installable mobile build is not in this repository.
@@ -79,7 +79,7 @@ The following items must not be treated as settled requirements or implemented a
 2. Whether the tentative skill text, required lab hours, student lab hours, and prework columns stay.
 3. Whether the normal dosage range stays one text field.
 4. QR token rules beyond the columns already in the schema.
-5. The HTTP API contract, including endpoints, request/response schemas, and error responses.
+5. HTTP calls other than `POST /login`, including how a later call identifies the caller.
 6. Final app scaffold, dependencies, local setup, linting, test framework, and build commands.
 7. Additional partner privacy, hosting, retention, and deployment constraints.
 

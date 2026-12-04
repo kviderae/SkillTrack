@@ -24,12 +24,15 @@ Expected load is a single class roster, so scale is not a concern for this proje
 
 ## Interfaces
 
-There is no HTTP API spec or OpenAPI file yet.
+There is no OpenAPI file yet. Login is the only HTTP contract, and it does not add a session table. JSON keys use the diagram's camelCase names, such as `userID`. SQL names in `db/schema.sql` stay `snake_case`. The API process runs on the host, in a local virtual environment. It reads `SKILLTRACK_DB_HOST`, `SKILLTRACK_DB_PORT`, `SKILLTRACK_DB_USER`, `SKILLTRACK_DB_PASSWORD`, and `SKILLTRACK_DB_NAME` from the environment. For local Docker those values live in `.env`, copied from `.env.example`. The API is not itself a Docker service.
 
-The agreed contract is the data schema below:
+- **Login** is `POST /login`. The body is JSON with `email` and `password`. The API lowercases `email` before lookup, checks the password against the Argon2id hash in `password_hash`, and never stores the raw password. Success is `200` and returns `userID` and `role`. A missing field or a body that is not JSON is `400`. An unknown email, an empty `password_hash`, or a password that does not match is `401` with the same error, so the response does not say which one failed. The example.com users in `db/seed.sql` share one local password so this call can be tried.
+
+Any other path is `404`. A path used with the wrong method is `405`. Login does not remember the caller. A later call that needs the caller waits until this contract says how that caller is identified.
+
+The agreed data rules below still hold:
 - A **pass** belongs to a student and a skill, not to a single course enrollment.
 - A **drug card** pairs a drug, a student-chosen case label, and notes for that pair.
-- **Login** sends email and password. The API checks the password against the Argon2id hash in `password_hash` and never stores the raw password.
 
 ## Data
 
@@ -67,7 +70,7 @@ Every user has one row in `APP_USER`, identified by `userID` (PK). `role` (`Admi
 
 `email` is required and unique (`UK`), and admins can search users by name or email. `password_hash` holds an Argon2id hash of the password, never the typed password, and can be empty when there is no local password. `external_subject` is reserved for future SSO (not email) and remains empty until SSO replaces local login.
 
-Admins bulk-import students from a CSV containing `email`, `name`, and `course code`, choosing the `term` and `year` on upload. Because the app does not connect to OHSU systems, CSV upload is how rosters enter the system. Term and year live on `ENROLLMENT`, not on the user, so students can practice and pass skills without a cohort year on their profile.
+Admins bulk-import students from a CSV containing `email`, one `name` field, and `course code`, choosing the `term` and `year` on upload. The import splits that name into `first_name` and `last_name`. `APP_USER` has no single name column. The course code matches `course.course_code`, such as `NRS210`, not the display name `NRS 210`. Because the app does not connect to OHSU systems, CSV upload is how rosters enter the system. Term and year live on `ENROLLMENT`, not on the user, so students can practice and pass skills without a cohort year on their profile.
 
 ### Skills: `SKILL`
 
@@ -90,7 +93,7 @@ Students can view and practice any skill, including skills outside their current
 
 ### Courses: `COURSE`, `ENROLLMENT`, `TEACHES`, `COURSE_SKILL`
 
-- `COURSE`: One row per course code (such as `NRS 210`), reused across terms rather than duplicated per term.
+- `COURSE`: One row per course, reused across terms rather than duplicated per term. `course_code` is the code, such as `NRS210`. `name` is the label, such as `NRS 210`.
 - `ENROLLMENT`: Tracks student course enrollments per term (`Spring`, `Summer`, `Winter`, `Fall`), with PK `(userID, courseId, term, year)`. The CSV upload enrolls students only, so instructors stay off the roster. The table stores `userID` and does not check `role`.
 - `TEACHES`: Maps instructors to the courses they teach, since the `Instructor` role alone does not say which courses. The table stores `userID` and does not check `role`.
 - `COURSE_SKILL`: Maps required skills to courses and flags whether passing is required (`requiredToPass`). Shared skills keep one ID across courses (for example, Pain Assessment `014` is referenced by both NRS 210 and NRS 211).
@@ -115,9 +118,9 @@ Based on Marina's *"Drug Card Split into Drug and Cases"*, drug cards separate g
 
 Per agreement with Kirsten, the Week 10 target is a running database and API serving requests, with the frontend as a design plan or skeleton (an installable app is out of scope).
 
-Development stays on a shared local Docker setup. The Python API and PostgreSQL are not deployed.
+The slice that runs is local. PostgreSQL is in Docker, and the Python API serves `POST /login` on `127.0.0.1:8000`. `README.md` is the clean-clone path. Nothing is deployed to OHSU, and a personal AWS account is not the host.
 
-The hosting plan is OHSU's servers. This repository goes through OHSU's security review first. If the review passes, the app is placed on their servers. The app still does not read or write OHSU's other systems, so rosters still enter through the CSV. SSO still waits on OHSU IT (`R-1` in [`docs/risks.md`](./risks.md)). A personal AWS account is not the hosting plan.
+The hosting plan is OHSU's servers, after this repository passes their security review. That review has not been requested (`R-1` in [`docs/risks.md`](./risks.md)). If the review passes, the app is placed on their servers. The app still does not read or write OHSU's other systems, so rosters still enter through the CSV. SSO still waits on OHSU IT. Changes are exercised on the local Docker database before that move, and a bad change is reverted by the pull request (`R-2`).
 
 ## Open questions
 
@@ -125,5 +128,5 @@ The hosting plan is OHSU's servers. This repository goes through OHSU's security
 - Should `SKILL.steps`, `SKILL.rubric`, and `SKILL.requiredLabHours` stay, pending partner confirmation?
 - Should `SKILL_RECORD.labHours` and `preworkComplete` stay?
 - Should normal dosage range stay a single text field until partner drug card examples show separate adult and child ranges?
-- What are the exact HTTP API paths, request/response JSON shapes, and error codes?
+- How does a call after login identify the caller? Login does not keep a session. Owner: Marina Moger.
 - Beyond pointing to a skill record and expiring, what other requirements apply to QR tokens?

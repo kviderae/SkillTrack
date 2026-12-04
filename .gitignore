@@ -8,6 +8,9 @@ node_modules/
 dist/
 build/
 .expo/
+.venv/
+__pycache__/
+*.pyc
 
 # OS and editor noise
 .DS_Store

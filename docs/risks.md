@@ -24,7 +24,8 @@ OHSU IT has been delaying meeting our project partner, and we were not given per
 
 * **Owner:** Marina & Kyohei
 * **Response:** Marina will follow up with the partner about scheduling a meeting. Our preferred team member to attend the OHSU IT meeting is Kyohei, as he will be managing our database. Development continues on the shared local Docker setup.
-* **Start by:** Sprint 2 end (Nov 8).
+* **Asked:** Not asked as of 2026-12-02. The team was not given permission to contact OHSU IT directly, so there is no request date.
+* **Start by:** Sprint 2 end (Nov 8). That date passed with no ask.
 * **Trigger:** No reply or named reviewer two weeks after asking.
 
 ### R-2 - team - M/H
@@ -35,6 +36,8 @@ The earlier idea of hosting on Kyohei's personal AWS account is not the plan. Th
 
 * **Owner:** Kyohei
 * **Response:** Keep developing against the local Docker database. Do not deploy to the personal AWS account. Write the OHSU deploy steps after the security review says the repository can be hosted.
+* **Exercise:** As of 2026-12-02, changes are tried on local Docker Postgres (port 1234) with `db/seed.sql`, and the API on `127.0.0.1:8000`, before any OHSU deploy.
+* **Rollback:** As of 2026-12-02, a bad change is undone by reverting its pull request. Do not run `sam delete`. `docker compose down -v` wipes the local volume and is not the rollback.
 * **Trigger:** A deploy is attempted before the security review passes.
 
 ### R-3 - technical - M/M

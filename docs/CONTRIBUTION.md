@@ -29,7 +29,20 @@ Never commit to main. Commit to branch and start a pull request to be approved. 
 ## Code Style, Linting & Formatting
 
 Basic JavaScript/JSX formatting, camelCase variables, and expo-router based compatible file structure.
-(Add requirements for database/backend related functionality when language and style are determined)
+
+Python functions we write use camelCase. SQL column names stay snake_case. JSON keys use the camelCase names in the ER diagram and `docs/design.md`.
+
+## Adding an API path
+
+The API is one process, `api/server.py`, on `127.0.0.1:8000`. A new path joins that process.
+
+1. Add `api/<name>.py` with the function for that path.
+2. Import the function in `api/server.py`.
+3. Add the path and its HTTP method to `routes`.
+4. Call the function from `dispatch` after the path and method match. A new `routes` entry alone still runs login.
+5. In the same pull request, write the path, method, request, response, and error codes in the Interfaces section of `docs/design.md`.
+
+Do not start a second server or a second port.
 
 ## Testing
 

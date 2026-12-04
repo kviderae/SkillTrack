@@ -2,7 +2,45 @@ SkillTrack
 A planned educational portfolio app for nursing students to track clinical skill check-offs and organize drug cards.
 
 ## Project status
-This repository currently contains project planning and design documentation, and a skeleton app with only navigation and a very basic framework provided. It does not yet contain a deployed API, or a provisioned DynamoDB data model. Do not expect npm install, an Expo start command, or an application build to work until the team adds and documents the actual scaffold.
+This repository has a local PostgreSQL database, a Python login API, and an Expo navigation skeleton. The API is not deployed.
+
+## Setup
+
+From a clean clone, with Docker running:
+
+```bash
+docker compose up -d
+python3 -m venv .venv
+.venv/bin/pip install -r api/requirements.txt
+cp .env.example .env
+.venv/bin/python api/server.py
+```
+
+PostgreSQL listens on port 1234. The API listens on `127.0.0.1:8000` and reads the database address from `.env`. `.env` is not committed. `docker compose up` loads `db/schema.sql` and `db/seed.sql` only when the `skilltrack_pg` volume is new. An existing volume keeps its old rows.
+
+## Login
+
+In another terminal:
+
+```bash
+curl -sS -X POST http://127.0.0.1:8000/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"kyohei.student@example.com","password":"skilltrack-seed"}'
+```
+
+Success is HTTP 200:
+
+```json
+{"userID": "00000000-0000-4000-8000-000000000003", "role": "Student"}
+```
+
+A wrong password is HTTP 401:
+
+```json
+{"error": "invalid email or password"}
+```
+
+The seed password `skilltrack-seed` is for the example.com users only. Any other path is HTTP 404. `GET /login` is HTTP 405.
 
 ## Start here
 Requirements — functional scope, privacy boundaries, quality requirements, and open decisions.
@@ -10,7 +48,7 @@ System design — agreed logical model and current architecture status.
 Contributing guide — branching, pull requests, reviews, and Definition of Done.
 Agent guidance — project constraints and current tooling status.
 RFCs — proposals for architecture decisions that have not necessarily been accepted.
-frontend\SkillTrack: Reac Native Expo App. Contains a navigation skeleton as the foundation of our app. Startup guide found in docs\app_setup.md
+`frontend/SkillTrack` is the React Native Expo app. It contains a navigation skeleton. Its startup guide is `docs/app_setup.md`.
 
 Current automated checks:
 GitHub Actions runs documentation baseline tests on pull requests and pushes to main:

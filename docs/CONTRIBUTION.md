@@ -24,7 +24,41 @@ Issues must be filed with GitHub issues, as well as being documented and delegat
 
 ## Commit Messages
 
-Never commit to main. Commit to branch and start a pull request to be approved. Conventional commits: describe functionality added or issues fixed when committing.
+Never commit directly to `main`. All changes must be committed to a separate branch and submitted through a pull request for review and approval.
+
+Commit messages must clearly describe what changed and why the change was necessary. Contributors should follow the Conventional Commits format:
+
+`<type>: <description of the change>`
+
+Common commit types include:
+
+- `feat`: Adds new functionality.
+- `fix`: Resolves a bug or incorrect behavior.
+- `docs`: Updates project documentation.
+- `test`: Adds or modifies automated tests.
+- `refactor`: Restructures existing code without changing functionality.
+- `ci`: Updates continuous integration workflows.
+- `chore`: Performs general repository maintenance.
+- `style`: Updates code formatting without changing functionality.
+
+Commit messages should:
+
+- Use concise and descriptive language.
+- Identify the specific feature, component, or document being changed.
+- Explain why the change was made, either in the subject or the commit message body.
+- Avoid vague descriptions such as "update," "fix," "final," or "add files."
+
+Examples:
+
+- `feat: add navigation bar to enable movement between main screens`
+- `test: add login tests to verify authentication behavior`
+- `docs: clarify local setup instructions to improve reproducibility`
+- `docs: add acceptance criteria to reduce implementation ambiguity`
+- `fix: enforce unique drug-case associations to prevent duplicate records`
+
+For complex changes, include a commit message body explaining the motivation, relevant decisions, and important limitations.
+
+Reviewers must verify that commit messages adequately describe the changes and their purpose before approving a pull request. When squash merging, the resulting commit message must summarize what changed and why.
 
 ## Code Style, Linting & Formatting
 
@@ -73,6 +107,7 @@ A task or change is considered Done when all of the following applicable require
 7. Any required documentation has been updated.
 8. The change does not introduce known issues that prevent the project from being demonstrated or released.
 9. Any required QO, PM, or other role-specific approval has been obtained when applicable.
+10. Commit messages clearly describe what changed and why, following the project's Commit Message Guidelines.
 
 A pull request is ready to merge once the required review and testing have been completed and all applicable checks have passed.
 
@@ -87,7 +122,13 @@ Software work and technical project documentation will live in the GitHub reposi
 
 ## Pull Requests & Reviews
 
-Pull Requests must fulfill the definition of done, and contribution norm. 
+Pull requests must fulfill the Definition of Done and Contribution Norm.
+
+Reviewers must verify that the changes meet their acceptance criteria, required automated checks pass, relevant documentation is updated, and commit messages clearly explain what changed and why.
+
+Pull requests containing unnecessary intermediate commits, temporary changes, or repeated corrections should be squash merged to maintain a clear and readable repository history. The final squash commit message must follow the Commit Message Guidelines.
+
+At least one teammate other than the author must review and approve the pull request before it is merged into `main`.
 
 ## CI/CD
 

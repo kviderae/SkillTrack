@@ -45,11 +45,11 @@ Kyohei manages the database and the deployment. If he is unavailable, no one els
 
 (automated CI & tests cover little of the app)
 
-CI runs unit tests for login input checks and password matching. It does not run against the database, test other behavior, lint, or check the frontend. A change that breaks behavior outside those tests can merge with a green check.
+CI starts PostgreSQL, loads db/schema.sql and db/seed.sql, and runs unit and integration tests for POST /login. It does not lint, type-check the frontend, or test any endpoint other than login. A change outside login can merge with a green check.
 
 * **Rank:** 6. Likelihood medium: checks are narrow. Impact medium: bugs show up in review or by hand, not in CI.
 * **Owner:** Ernest
-* **Response:** Add a Postgres service to CI with tests for login success, wrong password, and unknown email; add lint and a frontend type check; make the job a required check on `main` all completed before we enter our development focused phase in week 2 of winter term. 
+* **Response:** Add lint and a frontend type check, and make the `tests` job a required check on `main`, all completed before we enter our development focused phase in week 2 of winter term.
 * **Trigger:** A bug reaches `main` that a test would have caught.
 
 ### R-4 - business - H/H

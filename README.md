@@ -53,8 +53,7 @@ RFCs — proposals for architecture decisions that have not necessarily been acc
 Current automated checks:
 GitHub Actions runs documentation baseline tests on pull requests and pushes to main:
 
-python -m unittest discover -s tests -v
-The tests verify required project documentation and important scope/privacy statements. They do not verify mobile application behavior. As application code and tooling are added, extend CI with the project's actual tests, linting, and build commands.
+GitHub Actions runs `python -m unittest discover -s tests -v` on every pull request and on pushes to main. It starts PostgreSQL, loads db/schema.sql and db/seed.sql, and tests login against the database. It does not yet lint or test the mobile app. To run the same tests locally, start the database and create `.env` as in Setup, then run that command.
 
 ## Scope and data boundaries
 

@@ -18,34 +18,70 @@ Each risk needs:
 
 ### R-1 - business - H/H
 
-(OHSU IT has not reviewed this repository; SSO and the move onto their servers wait on that review)
+(OHSU IT cannot review, host, or confirm SSO for this project)
 
-OHSU IT has been delaying meeting our project partner, and we were not given permission to contact them directly. The hosting target is their servers, but only after this repository passes their security review. Until they answer, SSO and the security rules stay open.
+On 2026-12-03 Kirsten told the team that her OHSU IT contact does not have bandwidth to work on SkillTrack. The team may not contact OHSU IT directly. Until someone at OHSU takes this on, there is no security review, no SSO, and no OHSU-hosted environment, and the rules for protecting student data come from industry standards instead of OHSU policy.
 
-* **Owner:** Marina & Kyohei
-* **Response:** Marina will follow up with the partner about scheduling a meeting. Our preferred team member to attend the OHSU IT meeting is Kyohei, as he will be managing our database. Development continues on the shared local Docker setup.
-* **Asked:** Not asked as of 2026-12-02. The team was not given permission to contact OHSU IT directly, so there is no request date.
-* **Start by:** Sprint 2 end (Nov 8). That date passed with no ask.
-* **Trigger:** No reply or named reviewer two weeks after asking.
+* **Rank:** 1. Likelihood high: IT has already said it cannot take this on. Impact high: hosting, SSO, and security sign-off all depended on it.
+* **Owner:** Marina 
+* **Response:** Follow industry security standards as the working rule (R-5). Keep the code free of OHSU-specific settings so any host can run it: database and API addresses come from the environment. Ask Kirsten who else at OHSU could help us implement single sign on by winter term week 1.
+* **Asked:** Kirsten, who relays to OHSU IT. On 2026-12-03 she reported IT has no bandwidth.
+* **Trigger:** No information on single sign on by inter term week 5.
 
 ### R-2 - team - M/H
 
-(the personal AWS account is not the host; no deploy to OHSU has been tried)
+(deploy, database restore, and rollback steps live with one person)
 
-The earlier idea of hosting on Kyohei's personal AWS account is not the plan. The app stays on the shared local Docker setup until OHSU's security review passes, and then it moves to OHSU's servers. No one has deployed there, and the steps for that move are not written.
+Kyohei manages the database and the deployment. If he is unavailable, no one else has written steps to deploy, restore the database, or roll back a bad change.
 
+* **Rank:** 5. Likelihood medium: the work is split but this knowledge is not. Impact high: a bad change could not be undone quickly by anyone other than Kyohei.
 * **Owner:** Kyohei
-* **Response:** Keep developing against the local Docker database. Do not deploy to the personal AWS account. Write the OHSU deploy steps after the security review says the repository can be hosted.
-* **Exercise:** As of 2026-12-02, changes are tried on local Docker Postgres (port 1234) with `db/seed.sql`, and the API on `127.0.0.1:8000`, before any OHSU deploy.
-* **Rollback:** As of 2026-12-02, a bad change is undone by reverting its pull request. Do not run `sam delete`. `docker compose down -v` wipes the local volume and is not the rollback.
-* **Trigger:** A deploy is attempted before the security review passes.
+* **Response:** Write the deploy, restore, and rollback steps in the repository, and have a second teammate run them once.
+* **Exercise:** Changes are tried on the local Docker Postgres database (port 1234) with `db/seed.sql`, and the API on `127.0.0.1:8000`, before they merge.
+* **Rollback:** A bad change is undone by reverting its pull request. `docker compose down -v` wipes the local database volume and is not a rollback. Reverting a pull request does not undo changes already applied to a database.
+* **Trigger:** A deploy or restore is needed while Kyohei is unavailable.
 
 ### R-3 - technical - M/M
 
-(no scaffold or real tests yet)
+(automated CI & tests cover little of the app)
 
-There's no app scaffold, linting, or test framework; CI only checks that docs exist. If these arrive late, features are built without checks, and the skeleton frontend may not be ready.
+CI runs unit tests for login input checks and password matching. It does not run against the database, test other behavior, lint, or check the frontend. A change that breaks behavior outside those tests can merge with a green check.
 
+* **Rank:** 6. Likelihood medium: checks are narrow. Impact medium: bugs show up in review or by hand, not in CI.
 * **Owner:** Ernest
-* **Response:** Merge the scaffold and a CI job that can fail (lint, tests, template validation) before feature work. Turn the audit's known bugs into the first tests.
-* **Trigger:** No scaffold merged by end of Sprint 2.
+* **Response:** Add a Postgres service to CI with tests for login success, wrong password, and unknown email; add lint and a frontend type check; make the job a required check on `main` all completed before we enter our development focused phase in week 2 of winter term. 
+* **Trigger:** A bug reaches `main` that a test would have caught.
+
+### R-4 - business - H/H
+
+(the app will likely be handed off at the end of the year, and no one is named to receive it)
+
+On 2026-12-03 Kirsten said the team will likely hand SkillTrack off at the end of the year. No one at OHSU is named to host or maintain it. If the handoff lands with no recipient, the app runs nowhere and no one can change it.
+
+* **Rank:** 2. Likelihood high: OHSU IT is unavailable (R-1). Impact high: our partner gets nothing that she can handle on her own.
+* **Owner:** Isaac
+* **Response:** Keep the README quickstart working from a clean clone. Write the handoff document where the partner keeps project documents. Use standard parts (Python, PostgreSQL, Expo) so any host can run them. Ask Kirsten who will receive the project and by when.
+* **Asked:** We will figure out a plan for this with Kirsten by week 2 of winter term.
+* **Trigger:** No recipient is named by Spring term.
+
+### R-5 - technical - M/H
+
+(security rules are checked by the team, not reviewed by OHSU)
+
+With OHSU IT unable to review, the team picks the security standard and checks itself against it. Student names, emails, and check-off history (DR-02) could be exposed by a gap no one notices before the app is in someone else's hands.
+
+* **Rank:** 3. Likelihood medium: a self-check misses things. Impact high: student data is sensitive.
+* **Owner:** Ernest & Kyohei
+* **Response:** Use OWASP ASVS Level 1 as the checklist for the API, NIST SP 800-63B for password handling (Argon2id is already chosen), and the OWASP Top 10 for review. Record each checklist item as met or unmet in `docs/design.md`. Check each pull request that touches login or student data against it.
+* **Trigger:** An item marked met is found unmet, or a login or data pull request merges without the check.
+
+### R-6 - technical - H/M
+
+(login has known security and robustness gaps)
+
+`POST /login` has no rate limit or lockout, so passwords can be guessed repeatedly. Unknown emails answer faster than wrong passwords. It returns `userID` and `role` but no session or token, so later endpoints cannot identify the caller. It serves plain HTTP from Python's `http.server`, which is not built for public traffic. A bad `Content-Length`, a non-UTF-8 body, or a missing `.env` value drops the connection instead of returning an error, and there is no request size limit.
+
+* **Rank:** 4. Likelihood high: these are present in `main`. Impact medium: harm needs the API reachable beyond a developer's machine.
+* **Owner:** Kyohei
+* **Response:** Fix in this order: input handling and size limit, rate limit, a caller-identity decision recorded in `docs/design.md`, then HTTPS and a production server before any shared environment.
+* **Trigger:** The API becomes reachable from any machine other than a developer's before the first three are fixed.

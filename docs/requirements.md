@@ -153,6 +153,8 @@ The project does **not** read or write OHSU's other systems. Development uses a 
 
 - **QR-04 — Clear failure reporting:** Automated checks shall return a failing status and a useful error message when a required check fails.
   - **Acceptance criteria:** A deliberately failing check produces a failed CI status and output that identifies the failed check.
+- **QR-05 — Mobile direction:** The planned user interface is React Native with Expo, but an installable mobile build is not currently available in this repository.
+  - **Acceptance criteria:** The frontend is developed using React Native with Expo and can be launched in a supported mobile development environment by following the documented setup instructions. Once an installable build is available, it can be installed and launched on a supported mobile device.
  
 ## 6. Constraints
 

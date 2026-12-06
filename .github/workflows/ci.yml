@@ -1,0 +1,49 @@
+# Runs on every pull request and on pushes to main.
+# Starts PostgreSQL, loads db/schema.sql and db/seed.sql, then runs all tests.
+# Replaces .github/workflows/blank.yml (delete that file in the same pull request).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: skilltrack
+          POSTGRES_PASSWORD: skilltrack
+          POSTGRES_DB: skilltrack
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U skilltrack"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SKILLTRACK_DB_HOST: localhost
+      SKILLTRACK_DB_PORT: "5432"
+      SKILLTRACK_DB_USER: skilltrack
+      SKILLTRACK_DB_PASSWORD: skilltrack
+      SKILLTRACK_DB_NAME: skilltrack
+      PGPASSWORD: skilltrack
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install API dependencies
+        run: pip install -r api/requirements.txt
+      - name: Load schema and seed
+        run: psql -h localhost -U skilltrack -d skilltrack -v ON_ERROR_STOP=1 -f db/schema.sql -f db/seed.sql
+      - name: Run tests
+        run: python -m unittest discover -s tests -v

@@ -5,27 +5,25 @@
 SkillTrack is a custom educational portfolio app for nursing students.
 
 Framework: React Native with Expo.
-Language: JavaScript with JSX.
+Language: Typescript.
 
 The agreed design, including the data model, is `docs/design.md`.
 How to run the project is `README.md`.
 How the team reviews and merges work is `CONTRIBUTION.md`.
 
-Do not copy those documents into this file. Read them.
-
 ## Commands
 
-The documentation check is:
-
-```bash
-python -m unittest discover -s tests -v
+Run from the repository root, with Docker running and `.env` copied from `.env.example`. On Windows, use `.venv\Scripts\python` for `.venv/bin/python`. Full setup is in `README.md`.
+ 
 ```
-
-It checks that required project documentation exists. It does not run the app. The same command is in `README.md` and `.github/workflows/blank.yml`.
-
-No install, run, or lint command for the app exists yet. Do not invent one.
-
-Add those commands here once the corresponding project tooling exists.
+docker compose up -d
+.venv/bin/python api/server.py
+.venv/bin/python -m unittest discover -s tests -v
+```
+ 
+The first starts the database, the second runs the API on `127.0.0.1:8000`, and the third runs all tests. CI runs the same test command against a PostgreSQL service (`.github/workflows/ci.yml`). The frontend startup guide is `docs/app_setup.md`.
+ 
+No lint, format, or frontend test command exists yet (`R-3` in `docs/risks.md`).
 
 ## Work
 
@@ -66,7 +64,7 @@ The following information cannot yet be finalized:
 
 - CI checks beyond the documentation baseline, and required status checks.
   Owner: Ernest, as Quality Owner.
-  GitHub Actions already runs the documentation check on pull requests and pushes to `main` (`.github/workflows/blank.yml`).
+  GitHub Actions already runs the documentation check on pull requests and pushes to `main` (`.github/workflows/ci.yml`).
   Add lint, build, and application-test jobs during the sprint in which they are configured.
 
 - Project-specific dependency and library conventions.

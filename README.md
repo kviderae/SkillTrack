@@ -2,13 +2,16 @@ SkillTrack
 A planned educational portfolio app for nursing students to track clinical skill check-offs and organize drug cards.
 
 ## Project status
-This repository has a local PostgreSQL database, a Python login API, and an Expo navigation skeleton. The API is not deployed.
+This repository has a local PostgreSQL database, a Python login API, and an Expo navigation skeleton. The API is not deployed, and hosting is undecided (see docs/design.md and docs/risks.md). The team will likely hand the app off at the end of the year.
 
 ## Setup
 
-From a clean clone, with Docker running:
+You need Docker Desktop (running) and Python 3.12 or newer. CI uses Python 3.12.
 
-```bash
+From a clean clone, in the repository root:
+
+### Mac or Linux
+```
 docker compose up -d
 python3 -m venv .venv
 .venv/bin/pip install -r api/requirements.txt
@@ -16,13 +19,20 @@ cp .env.example .env
 .venv/bin/python api/server.py
 ```
 
+### Windows
+```
+docker compose up -d
+py -m venv .venv
+.venv\Scripts\pip install -r api\requirements.txt
+copy .env.example .env
+.venv\Scripts\python api\server.py
+```
 PostgreSQL listens on port 1234. The API listens on `127.0.0.1:8000` and reads the database address from `.env`. `.env` is not committed. `docker compose up` loads `db/schema.sql` and `db/seed.sql` only when the `skilltrack_pg` volume is new. An existing volume keeps its old rows.
 
 ## Login
 
 In another terminal:
-
-```bash
+```
 curl -sS -X POST http://127.0.0.1:8000/login \
   -H 'Content-Type: application/json' \
   -d '{"email":"kyohei.student@example.com","password":"skilltrack-seed"}'
@@ -41,6 +51,22 @@ A wrong password is HTTP 401:
 ```
 
 The seed password `skilltrack-seed` is for the example.com users only. Any other path is HTTP 404. `GET /login` is HTTP 405.
+
+## Run the tests
+ 
+From the repository root, with the database running and `.env` in place:
+ 
+```
+.venv/bin/python -m unittest discover -s tests -v
+```
+ 
+On Windows, use `.venv\Scripts\python`. All tests should pass.
+ 
+If a test fails with `missing environment variable SKILLTRACK_DB_HOST`, `.env` is missing from the repository root. Run the copy step from Setup.
+
+## Automated checks
+ 
+GitHub Actions runs `python -m unittest discover -s tests -v` on every pull request and on pushes to `main`. It starts PostgreSQL, loads `db/schema.sql` and `db/seed.sql`, and tests login against the database. It does not yet lint the code or test the mobile app. Details are in [docs/CONTRIBUTING.md].
 
 ## Start here
 Requirements — functional scope, privacy boundaries, quality requirements, and open decisions.

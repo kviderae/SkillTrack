@@ -4,7 +4,7 @@
 
 SkillTrack is a portfolio app for OHSU nursing students (see `docs/requirements.md` for full requirements). Students log skill check-offs and drug cards, instructors track progress in the courses they teach, and an admin uploads people and enrollments via CSV. The app does not connect to OHSU systems.
 
-Sign-in uses email and password for now. The API is Python, and PostgreSQL runs in Docker on the team's machines. Nothing is deployed. After this repository passes OHSU's security review, the app is hosted on OHSU's servers.
+Sign-in uses email and password for now. The API is Python, and PostgreSQL runs in Docker on the team's machines. Nothing is deployed. Our project partner wants to host our app on their servers, but their IT team has stated they do not have the bandwidth to help us implement this goal for the time being. We've been instructed to develop to "industry security standards" and they will attempt to integrate with their servers after our completed app passes their security review. 
 
 ## Architecture
 
@@ -17,7 +17,7 @@ Zooming in (C4 Level 2), the system has three parts connected by clear protocols
 ![SkillTrack containers, C4 level 2. The Expo app calls the API over HTTPS and JSON. The API uses SQL to reach the database.](<./diagrams/Container Diagram.drawio.png>)
 
 - **Expo app (React Native):** The UI for students, instructors, and admins. For Week 10, the goal is a clear design plan or skeleton rather than an installable build.
-- **API:** The only entry point to the data, accepting HTTPS requests with JSON and talking to the database over SQL. It is written in Python, and it is not deployed. Last year's handlers in [OHSU-SkillTrack](https://github.com/OHSU-SkillTrack/OHSU-SkillTrack) do not define this contract.
+- **API:** The only entry point to the data, accepting HTTP requests with JSON and talking to the database over SQL. It is written in Python, and it is not deployed. Last year's handlers in [OHSU-SkillTrack](https://github.com/OHSU-SkillTrack/OHSU-SkillTrack) do not define this contract.
 - **Database:** PostgreSQL in Docker, using `db/schema.sql`. The local container is how the team shares one set of rows.
 
 Expected load is a single class roster, so scale is not a concern for this project, and response times will not be measured until the API is running. Passwords are stored as Argon2id hashes, and real patient names are never stored. Student names, emails, and check-off history are sensitive data.
@@ -120,7 +120,36 @@ Per agreement with Kirsten, the Week 10 target is a running database and API ser
 
 The slice that runs is local. PostgreSQL is in Docker, and the Python API serves `POST /login` on `127.0.0.1:8000`. `README.md` is the clean-clone path. Nothing is deployed to OHSU, and a personal AWS account is not the host.
 
-The hosting plan is OHSU's servers, after this repository passes their security review. That review has not been requested (`R-1` in [`docs/risks.md`](./risks.md)). If the review passes, the app is placed on their servers. The app still does not read or write OHSU's other systems, so rosters still enter through the CSV. SSO still waits on OHSU IT. Changes are exercised on the local Docker database before that move, and a bad change is reverted by the pull request (`R-2`).
+The hosting plan is OHSU's servers, after this repository passes their security review. We plan to request this review after significant development or a traditional handoff if OHSU still does not have the bandwidth to help us before the school year ends. If the review passes, the app is placed on their servers. The app does not read or write OHSU's other systems, so rosters still enter through the CSV. SSO still waits on OHSU IT. Changes are exercised on the local Docker database before that move, and a bad change is reverted by the pull request (`R-2`).
+
+## Security Baseline 
+ 
+With OHSU unable to review the project, the team checks itself against OWASP ASVS Level 1, NIST SP 800-63B (passwords), and the OWASP Top 10 (`R-5`). This table covers the areas that apply to the API at this commit. It is a working checklist, not a full ASVS audit. Update it in each pull request that touches login or student data.
+ 
+| Area | Status | Evidence |
+| --- | --- | --- |
+| Password storage | Met | Argon2id hashes through `argon2-cffi`. The raw password is never stored. |
+| SQL injection | Met | The login query passes values as parameters. No SQL is built from strings. |
+| Login failure messages | Partly | Unknown email and wrong password return the same `401`. Unknown emails answer faster because the API skips hashing (`R-6`). |
+| Guessing protection (rate limit, lockout) | Not met | None exists (`R-6`). |
+| Session or token after login | Not started | Login returns `userID` and `role` only (`R-6`). |
+| Role-based access (FR-01, FR-02) | Not started | Login is the only endpoint, so none exposes student data yet. |
+| Transport encryption | Not met | Plain HTTP on `127.0.0.1`. HTTPS is required before any shared environment (`R-6`). |
+| Input validation and error handling | Partly | Required fields and JSON shape are checked. Bad `Content-Length`, non-UTF-8 bodies, and a missing `.env` value drop the connection, and there is no size limit (`R-6`). |
+| Secrets | Partly | `.env` is gitignored and `.env.example` holds placeholders. No scan of the full history has been recorded (`R-5`). |
+| Logging and audit | Not met | Request logging is turned off in `api/server.py`, so failed logins are not recorded (`R-5`). |
+| Dependencies | Not met | Versions are not pinned in `api/requirements.txt` (`R-5`). |
+| Data protection | Met | Seed and test data are synthetic, and no real patient names are stored (DR-01, DR-03). |
+ 
+## Decisions deferred on purpose
+ 
+| Decision | Why it waits | Where it is tracked |
+| --- | --- | --- |
+| SSO or local email and password | OHSU has not confirmed SSO. Email and password with Argon2id is used meanwhile. | `R-1`, [auth RFC](./rfcs/2026-11-29-authentication-authorization.md) |
+| How a call after login identifies the caller | No endpoint needs it yet. The choice depends on the sign-in decision. | Open questions, `R-6` |
+| Hosting target and who maintains the app | No OHSU host or recipient is named. | `R-1`, `R-4` |
+| QR token rules | Beyond the schema columns, the rules are not settled. | Open questions |
+| Skill prerequisite locks | Decided against for now: there is no prerequisite table, and students can open any skill. | Skills section above |
 
 ## Open questions
 
